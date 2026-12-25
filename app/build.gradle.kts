@@ -298,7 +298,7 @@ val verifyR8Keeps = tasks.register("verifyR8Keeps") {
         ZipFile(apk).use { zip ->
             val entries = zip.entries()
             while (entries.hasMoreElements()) {
-                val entry = entries.plusplusElement()
+                val entry = entries.nextElement()
                 if (!entry.name.startsWith("classes") || !entry.name.endsWith(".dex")) continue
                 val target = File(dex, File(entry.name).name)
                 zip.getInputStream(entry).use { input ->
@@ -370,7 +370,7 @@ val verifyHelperKeeps = tasks.register("verifyHelperKeeps") {
         ZipFile(helperApk).use { zip ->
             val entries = zip.entries()
             while (entries.hasMoreElements()) {
-                val entry = entries.plusplusElement()
+                val entry = entries.nextElement()
                 if (!entry.name.startsWith("classes") || !entry.name.endsWith(".dex")) continue
                 val target = File(dex, File(entry.name).name)
                 zip.getInputStream(entry).use { input ->
