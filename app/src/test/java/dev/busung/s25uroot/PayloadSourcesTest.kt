@@ -14,28 +14,20 @@ class PayloadSourcesTest {
     @Test
     fun defaultSourceIsUsable() {
         assertTrue(ours.enabled)
-        assertEquals("rushiranpise/Root-My-Galaxy-Payloads@main", ours.id)
+        assertEquals("3uer/Root-My-Galaxy-Payloads@main", ours.id)
     }
 
     @Test
     fun aDeviceStartsFromBothCatalogs() {
-        // The official catalog is a default rather than something to be typed in: every artifact in this
-        // fork's feed was copied out of it, and it still publishes the targets this fork has not rebuilt,
-        // so a list that started with one of the two would have no way to reach the other at all.
         assertEquals(listOf(ours, official), PayloadSource.DEFAULTS)
         assertTrue(official.enabled)
         assertEquals(PayloadSource.LEGACY_REPOSITORY, official.repository)
         assertEquals(PayloadSource.LEGACY_BRANCH, official.branch)
-        // Two different catalogs, not one entry written twice: the ids are what a saved list, a pin and a
-        // selection are keyed by, so equal ids would mean the second source silently replacing the first.
         assertEquals(2, PayloadSource.DEFAULTS.map { it.id }.distinct().size)
     }
 
     @Test
     fun restoringTheDefaultsAddsWhatIsMissingAndNothingElse() {
-        // The link in the sheet offers whatever the list is missing, so it has to be additive: a list
-        // that kept this fork's feed and dropped the official one must not be handed a duplicate of the
-        // feed it still has.
         assertEquals(
             listOf(ours, community, official),
             listOf(ours, community).withSourcesAdded(PayloadSource.DEFAULTS),
@@ -49,14 +41,11 @@ class PayloadSourcesTest {
 
     @Test
     fun whatIsTypedIsTakenAsWritten() {
-        // Deliberately no format rule on the field. A pattern cannot tell a repository that exists from
-        // one that does not, and a rule that refuses a half-typed owner is the app arguing with a form
-        // nobody has finished - the read that adding performs is what can tell, and it says what it got.
         assertEquals(
             PayloadSource("example-org/payloads", "main"),
             PayloadSource.create("  example-org/payloads  ", " main "),
         )
-        assertEquals("rushiranpise", PayloadSource.create("rushiranpise", "main")?.repository)
+        assertEquals("3uer", PayloadSource.create("3uer", "main")?.repository)
         assertEquals("owner/name/extra", PayloadSource.create("owner/name/extra", "main")?.repository)
         assertEquals("with space", PayloadSource.create("example-org/payloads", "with space")?.branch)
         assertNull(PayloadSource.create("", "main"))
@@ -115,7 +104,6 @@ class PayloadSourcesTest {
 
         assertEquals(sha, pinned?.pinnedCommit)
         assertTrue(pinned?.isPinned == true)
-        // The ref is kept as the provenance of the pin, and the id names the revision, not the ref.
         assertEquals(sha, pinned?.branch)
         assertEquals("example-org/payloads@$sha", pinned?.id)
     }
@@ -144,7 +132,6 @@ class PayloadSourcesTest {
         assertEquals("", unpinned.pinnedCommit)
         assertEquals("testing", unpinned.refLabel)
 
-        // A missing id changes nothing rather than dropping or duplicating a source.
         assertEquals(listOf(pinned), listOf(pinned).withSourcePinned("other/repo@main", sha))
     }
 
@@ -156,7 +143,6 @@ class PayloadSourcesTest {
 
         assertFalse(branch.id == pinned.id)
         assertEquals(listOf(branch, pinned), listOf(branch).withSourceAdded(pinned))
-        // Adding the same pin twice is still refused.
         assertEquals(2, listOf(branch, pinned).withSourceAdded(pinned.copy(enabled = false)).size)
     }
 
