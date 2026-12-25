@@ -2102,7 +2102,7 @@ private fun OverviewPage(
             }
         }
         item { ReadinessCard(readiness, kernelsuFlavor, onOpenSettings) }
-        item { DeviceCard(device) }
+        item { DeviceCard(device, AttemptedPayloadStore.describe(LocalContext.current)) }
         // After the phone's own readings, and last of the cards for that reason: everything above says what
         // this phone is doing, and this is the one thing here for a phone the catalog does not cover yet.
         //
@@ -3051,7 +3051,10 @@ private fun ManagerRow(label: String, installed: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun DeviceCard(device: DeviceSnapshot) {
+private fun DeviceCard(
+    device: DeviceSnapshot,
+    attempted: CachedPayload? = null,
+) {
     val view = LocalView.current
     var kernelExpanded by remember { mutableStateOf(false) }
     Card(
@@ -3078,6 +3081,12 @@ private fun DeviceCard(device: DeviceSnapshot) {
                 },
             )
             InfoRow(Icons.Rounded.Security, stringResource(R.string.system_abi), "${device.abi} (${device.pageSize / 1024}K)")
+
+            attempted?.let { p ->
+                InfoRow(Icons.Rounded.Download, "Payload", p.profileId)
+                InfoRow(Icons.Rounded.Memory, "Exploit", p.exploit.url.substringAfterLast('/'))
+                InfoRow(Icons.Rounded.Android, "KernelSU", p.kernelSu.url.substringAfterLast('/'))
+            }
         }
     }
 }
