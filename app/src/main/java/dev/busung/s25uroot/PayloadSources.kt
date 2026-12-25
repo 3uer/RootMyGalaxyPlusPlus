@@ -27,7 +27,7 @@ data class PayloadSource(
      * are two different catalogs, so they can be configured side by side and compared.
      */
     val id: String
-        get() = "\( repository@ \){if (isPinned) pinnedCommit else branch}"
+        get() = "$repository@${if (isPinned) pinnedCommit else branch}"
 
     val label: String
         get() = if (isPinned) "$repository @ $branch @ ${pinnedCommit.take(7)}" else "$repository @ $branch"
