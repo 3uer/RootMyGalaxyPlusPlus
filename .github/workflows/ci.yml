@@ -167,7 +167,7 @@ jobs:
             echo "Two APKs: \`RootMyGalaxyPlusPlus-${VERSION_NAME}-ci${GITHUB_RUN_NUMBER}.apk\` is the release"
             echo "build, and \`...-debug.apk\` is the same code with debugging on. Both are signed with"
             echo "the repository key, so either installs over the other and over CI builds of this fork that"
-            echo "share its package id. This build is its own app (\`dev.rushiranpise.rmgplusplus\`): it installs"
+            echo "share its package id. This build is its own app (\`dev.3uer.rmgplusplus\`): it installs"
             echo "beside Root My Galaxy rather than over it, and starts with no settings, no history and no"
             echo "superuser grant of its own."
             echo

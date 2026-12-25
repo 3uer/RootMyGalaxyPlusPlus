@@ -9,7 +9,7 @@ private const val BOOT = "0f2a4c6e-1b2d-4f6a-8c0e-2d4f6a8c0e2d"
 private const val ACCEPTED = "/data/local/tmp/.rmgplusplus-restart-zygote-accepted"
 // Where the app's own data directory puts the report, spelled out rather than read from a Context:
 // what these tests check is that the script writes and reads back the path it is handed.
-private const val REPORT = "/data/user/0/dev.rushiranpise.rmgplusplus/files/framework-restart-report"
+private const val REPORT = "/data/user/0/dev.3uer.rmgplusplus/files/framework-restart-report"
 
 /** Where a reboot-and-unroot leaves its account of the wipe, the one action that publishes one. */
 private const val SUMMARY = "/data/local/tmp/.rmgplusplus-reboot-wipe"
