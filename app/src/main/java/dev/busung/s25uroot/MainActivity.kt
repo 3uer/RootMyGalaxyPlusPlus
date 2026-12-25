@@ -2723,7 +2723,7 @@ private fun ArmedRetryCard(
                             if (retry.afterReboot) {
                                 R.string.retry_armed_pending_title
                             } else {
-                                R.string.retry_armed_plusplus_boot_title
+                                R.string.retry_armed_next_boot_title
                             },
                         ),
                         style = MaterialTheme.typography.titleSmall,
@@ -2733,7 +2733,7 @@ private fun ArmedRetryCard(
                             if (retry.afterReboot) {
                                 R.string.retry_armed_pending_body
                             } else {
-                                R.string.retry_armed_plusplus_boot_body
+                                R.string.retry_armed_next_boot_body
                             },
                         ),
                         style = MaterialTheme.typography.bodySmall,
@@ -7742,7 +7742,7 @@ private fun TargetSelectionSheet(
                         onDismiss()
                     },
                     AppAction(
-                        label = R.string.action_plusplus,
+                        label = R.string.action_next,
                         role = AppActionRole.Priority,
                         enabled = selected != null,
                     ) {

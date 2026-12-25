@@ -108,7 +108,7 @@ object Abx {
                 XmlPullParser.END_DOCUMENT -> break
                 else -> throw bad("unexpected token $event")
             }
-            event = parser.plusplus()
+            event = parser.next()
         }
         if (doc.documentElement == null) throw bad("no root element")
         if (stack.isNotEmpty()) throw bad("unclosed tags remain")
@@ -170,7 +170,7 @@ object Abx {
                 }
                 XmlPullParser.END_DOCUMENT -> break
             }
-            event = parser.plusplus()
+            event = parser.next()
         }
         s.appendLine("[*] <package> count=$packages")
         s.appendLine("[*] first packages: $firstPkgs")

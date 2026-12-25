@@ -82,7 +82,7 @@ enum class KernelSuFlavor(
         repository = "KernelSU-PlusPlus/KernelSU-PlusPlus",
         defaultManagerVersion = "3.4.2",
         defaultManagerAsset = "KernelSU_PlusPlus_v3.4.2_33355-release.apk",
-        summaryRes = R.string.flavor_kernelsu_plusplus_summary,
+        summaryRes = R.string.flavor_kernelsu_next_summary,
     ),
     ReSukiSU(
         id = "resukisu",

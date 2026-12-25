@@ -2148,14 +2148,14 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
         }.getOrNull()
         if (restaged != null && restaged.code == 0) {
             appendLog(
-                listOf(app.getString(R.string.log_ksu_stage_for_plusplus_boot), restaged.output)
+                listOf(app.getString(R.string.log_ksu_stage_for_next_boot), restaged.output)
                     .filter(String::isNotBlank)
                     .joinToString("\n"),
             )
         } else {
             appendLog(
                 listOf(
-                    app.getString(R.string.log_ksu_stage_for_plusplus_boot_failed),
+                    app.getString(R.string.log_ksu_stage_for_next_boot_failed),
                     restaged?.output.orEmpty(),
                 ).filter(String::isNotBlank).joinToString("\n"),
             )

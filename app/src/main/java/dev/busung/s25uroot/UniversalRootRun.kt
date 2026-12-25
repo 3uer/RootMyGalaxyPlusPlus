@@ -646,8 +646,8 @@ internal object UniversalRootRun {
         val loopback = InetAddress.getByName("127.0.0.1")
         val spi = ipsec.allocateSecurityParameterIndex(loopback)
         val random = SecureRandom()
-        val aesKey = ByteArray(32).also(random::plusplusBytes)
-        val macKey = ByteArray(32).also(random::plusplusBytes)
+        val aesKey = ByteArray(32).also(random::nextBytes)
+        val macKey = ByteArray(32).also(random::nextBytes)
 
         // A port from a socket that is immediately closed: the encapsulation socket is the one that stays
         // open, and this only has to be a number the transform can address the sender with.
