@@ -138,7 +138,7 @@ class SharedStagingNameTest {
     private companion object {
 
         /** The prefix this fork's own staged names carry. */
-        const val FORK_PREFIX = "rmgplusplus-"
+        const val FORK_PREFIX = "rmgnext-"
 
         /**
          * What the app this fork came from stages, read off its own staging code.

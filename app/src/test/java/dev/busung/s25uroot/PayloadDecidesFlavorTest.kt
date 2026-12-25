@@ -10,8 +10,8 @@ import org.junit.Test
  * The flavour is a fact about the KernelSU a payload stages, and one function writes it.
  *
  * It used to be a setting standing beside the payload, and the two could disagree: set to KernelSU
- * while a KernelSU-PlusPlus payload resolved for this phone, the app would offer and look for official
- * KernelSU's manager - `me.weishu.kernelsu`, against a kernel whose only manager is `com.rifsxd.ksuplusplus`
+ * while a KernelSU-Next payload resolved for this phone, the app would offer and look for official
+ * KernelSU's manager - `me.weishu.kernelsu`, against a kernel whose only manager is `com.rifsxd.ksunext`
  * - and list tiann's releases for a daemon none of them are built against. Nothing on the screen said so.
  *
  * The fix is that the disagreement no longer exists: `rememberResolvedPayload` sets the flavour from the

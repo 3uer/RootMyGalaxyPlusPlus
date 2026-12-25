@@ -8,8 +8,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private const val BOOT = "0f2a4c6e-1b2d-4f6a-8c0e-2d4f6a8c0e2d"
-private const val ACCEPTED = "/data/local/tmp/.rmgplusplus-reboot-accepted"
-private const val SUMMARY = "/data/local/tmp/.rmgplusplus-reboot-wipe"
+private const val ACCEPTED = "/data/local/tmp/.rmgnext-reboot-accepted"
+private const val SUMMARY = "/data/local/tmp/.rmgnext-reboot-wipe"
 
 /**
  * The one action that unroots *and* cleans up.

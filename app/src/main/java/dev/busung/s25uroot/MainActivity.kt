@@ -487,7 +487,7 @@ class MainActivity : ComponentActivity() {
                     // app was opened again.
                     onPayloadFlavorResolved = { flavor -> kernelsuFlavor = flavor },
                     // Stored per flavour, so naming one for KernelSU does not name one for
-                    // KernelSU-PlusPlus as well - they are different projects with different versions.
+                    // KernelSU-Next as well - they are different projects with different versions.
                     onManagerVersionChanged = { version ->
                         AppPreferences.setManagerVersion(this, kernelsuFlavor, version)
                     },
@@ -5885,7 +5885,7 @@ private fun SettingsPage(
                 // written by [rememberResolvedPayload] whenever a payload becomes the one a run would
                 // use - so it cannot disagree with the kernel that is about to be loaded, which is the
                 // state a separate switch used to be able to reach: official KernelSU's manager offered
-                // for a KernelSU-PlusPlus kernel. The override is the payload sheet, where the rows say
+                // for a KernelSU-Next kernel. The override is the payload sheet, where the rows say
                 // which KernelSU each candidate stages.
                 // Re-read when the flavour changes, because the marker below is exactly the state a
                 // change produces.
@@ -7510,7 +7510,7 @@ private fun TargetSelectionSheet(
 
             // The flavour, beside the other two ways of narrowing: what a candidate stages decides which
             // manager is built against it and which module root on boot puts back, so "show me the
-            // KernelSU-PlusPlus payloads" is the question somebody arrives with. Any is the default so the
+            // KernelSU-Next payloads" is the question somebody arrives with. Any is the default so the
             // sheet opens on everything the sources carry.
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

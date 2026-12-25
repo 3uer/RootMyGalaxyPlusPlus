@@ -385,12 +385,12 @@ internal object RootRecovery {
         }
         return runDetached(
         shell = shell,
-        scriptPath = "/data/local/tmp/rmgplusplus-restart-zygote.sh",
-        logPath = "/data/local/tmp/rmgplusplus-restart-zygote.log",
-        acceptedPath = "/data/local/tmp/.rmgplusplus-restart-zygote-accepted",
+        scriptPath = "/data/local/tmp/rmgnext-restart-zygote.sh",
+        logPath = "/data/local/tmp/rmgnext-restart-zygote.log",
+        acceptedPath = "/data/local/tmp/.rmgnext-restart-zygote-accepted",
         script = restartZygoteScript(
             bootToken = bootToken,
-            acceptedPath = "/data/local/tmp/.rmgplusplus-restart-zygote-accepted",
+            acceptedPath = "/data/local/tmp/.rmgnext-restart-zygote-accepted",
             reportPath = reportPath,
         ),
         // Outlasts the child's own wait for the module services, so a refusal is read as a refusal
@@ -421,10 +421,10 @@ internal object RootRecovery {
         }
         return runDetached(
             shell = shell,
-            scriptPath = "/data/local/tmp/rmgplusplus-soft-reboot-keeper.sh",
-            logPath = "/data/local/tmp/rmgplusplus-soft-reboot.log",
-            acceptedPath = "/data/local/tmp/.rmgplusplus-soft-reboot-accepted",
-            script = softRebootScript(bootToken, "/data/local/tmp/.rmgplusplus-soft-reboot-accepted"),
+            scriptPath = "/data/local/tmp/rmgnext-soft-reboot-keeper.sh",
+            logPath = "/data/local/tmp/rmgnext-soft-reboot.log",
+            acceptedPath = "/data/local/tmp/.rmgnext-soft-reboot-accepted",
+            script = softRebootScript(bootToken, "/data/local/tmp/.rmgnext-soft-reboot-accepted"),
             acceptPollAttempts = softRebootAcceptPollAttempts,
         )
     }
@@ -450,17 +450,17 @@ internal object RootRecovery {
         requiresRoot: Boolean = true,
     ): RecoveryOutcome = runDetached(
         shell = shell,
-        scriptPath = "/data/local/tmp/rmgplusplus-reboot.sh",
-        logPath = "/data/local/tmp/rmgplusplus-reboot.log",
-        acceptedPath = "/data/local/tmp/.rmgplusplus-reboot-accepted",
+        scriptPath = "/data/local/tmp/rmgnext-reboot.sh",
+        logPath = "/data/local/tmp/rmgnext-reboot.log",
+        acceptedPath = "/data/local/tmp/.rmgnext-reboot-accepted",
         script = rebootScript(
             bootToken = bootToken,
-            acceptedPath = "/data/local/tmp/.rmgplusplus-reboot-accepted",
-            summaryPath = "/data/local/tmp/.rmgplusplus-reboot-wipe",
+            acceptedPath = "/data/local/tmp/.rmgnext-reboot-accepted",
+            summaryPath = "/data/local/tmp/.rmgnext-reboot-wipe",
             requiresRoot = requiresRoot,
         ),
         acceptPollAttempts = REBOOT_WIPE_ACCEPT_POLL_ATTEMPTS,
-        summaryPath = "/data/local/tmp/.rmgplusplus-reboot-wipe",
+        summaryPath = "/data/local/tmp/.rmgnext-reboot-wipe",
     )
 
     private suspend fun runDetached(
@@ -664,8 +664,8 @@ internal object RootRecovery {
         EXPECTED_BOOT=${shellQuote(bootToken)}
         ACCEPTED=${shellQuote(acceptedPath)}
         ACCEPTED_VALUE='$ACCEPTED_MARKER'
-        LOCK='/data/local/tmp/.rmgplusplus-soft-reboot-owner'
-        KSUD_OUT='/data/local/tmp/rmgplusplus-soft-reboot-ksud.log'
+        LOCK='/data/local/tmp/.rmgnext-soft-reboot-owner'
+        KSUD_OUT='/data/local/tmp/rmgnext-soft-reboot-ksud.log'
         KSUD=$KSUD_PATH
 
         log() { echo "[keeper] ${'$'}(date +%s 2>/dev/null) ${'$'}*"; }
@@ -776,10 +776,10 @@ internal object RootRecovery {
         }
         return runDetached(
             shell = shell,
-            scriptPath = "/data/local/tmp/rmgplusplus-reload-modules.sh",
-            logPath = "/data/local/tmp/rmgplusplus-reload-modules.log",
-            acceptedPath = "/data/local/tmp/.rmgplusplus-reload-modules-accepted",
-            script = reloadModulesScript(bootToken, "/data/local/tmp/.rmgplusplus-reload-modules-accepted"),
+            scriptPath = "/data/local/tmp/rmgnext-reload-modules.sh",
+            logPath = "/data/local/tmp/rmgnext-reload-modules.log",
+            acceptedPath = "/data/local/tmp/.rmgnext-reload-modules-accepted",
+            script = reloadModulesScript(bootToken, "/data/local/tmp/.rmgnext-reload-modules-accepted"),
             acceptPollAttempts = reloadModulesAcceptPollAttempts,
         )
     }
@@ -806,8 +806,8 @@ internal object RootRecovery {
         EXPECTED_BOOT=${shellQuote(bootToken)}
         ACCEPTED=${shellQuote(acceptedPath)}
         ACCEPTED_VALUE='$ACCEPTED_MARKER'
-        LOCK='/data/local/tmp/.rmgplusplus-reload-modules-owner'
-        KSUD_OUT='/data/local/tmp/rmgplusplus-reload-modules-ksud.log'
+        LOCK='/data/local/tmp/.rmgnext-reload-modules-owner'
+        KSUD_OUT='/data/local/tmp/rmgnext-reload-modules-ksud.log'
         KSUD=$KSUD_PATH
         STAGE='/data/local/tmp/.ksud-stage'
 

@@ -1010,7 +1010,7 @@ class Stage2Activity : Activity() {
          * app that answers them - so the name is held to the app's own build file by
          * `StageTwoIdentityTest`, which reads both.
          */
-        const val MAIN_PACKAGE = "dev.rushiranpise.rmgplusplus"
+        const val MAIN_PACKAGE = "dev.rushiranpise.rmgnext"
 
         /** Enough for the hop and the first report; the run itself is not time-limited after that. */
         const val CONTROLLER_TIMEOUT_MS = 30_000L

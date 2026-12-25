@@ -33,12 +33,12 @@ class KernelSuFlavorTest {
     }
 
     @Test
-    fun `an entry that names KernelSU-PlusPlus carries it`() {
+    fun `an entry that names KernelSU-Next carries it`() {
         val parsed = SupportManifest.parse(
-            manifest("""{ "payloadId": "p", "displayName": "d", "flavor": "kernelsu-plusplus", """),
+            manifest("""{ "payloadId": "p", "displayName": "d", "flavor": "kernelsu-next", """),
         )
 
-        assertEquals(KernelSuFlavor.KernelSuPlusPlus, parsed.targets.single().flavor)
+        assertEquals(KernelSuFlavor.KernelSuNext, parsed.targets.single().flavor)
     }
 
     @Test
@@ -58,11 +58,11 @@ class KernelSuFlavorTest {
 
     @Test
     fun `ids are matched without case or padding`() {
-        assertEquals(KernelSuFlavor.KernelSuPlusPlus, KernelSuFlavor.fromId("  KernelSU-PlusPlus "))
+        assertEquals(KernelSuFlavor.KernelSuNext, KernelSuFlavor.fromId("  KernelSU-Next "))
         assertEquals(KernelSuFlavor.ReSukiSU, KernelSuFlavor.fromId(" ReSukiSU "))
         assertNull(KernelSuFlavor.fromId(""))
         assertNull(KernelSuFlavor.fromId(null))
-        assertNull(KernelSuFlavor.fromId("kernelsu-plusplus-2"))
+        assertNull(KernelSuFlavor.fromId("kernelsu-next-2"))
         // The id shares a substring with KernelSU's, so a match has to be whole rather than partial:
         // anything looser would file this project's kernel under the other one's setting.
         assertNull(KernelSuFlavor.fromId("resu"))
@@ -72,13 +72,13 @@ class KernelSuFlavorTest {
     @Test
     fun `each flavour names its own manager package and release`() {
         assertEquals("me.weishu.kernelsu", KernelSuFlavor.KernelSu.managerPackage)
-        assertEquals("com.rifsxd.ksuplusplus", KernelSuFlavor.KernelSuPlusPlus.managerPackage)
+        assertEquals("com.rifsxd.ksunext", KernelSuFlavor.KernelSuNext.managerPackage)
         // Each flavour offers the KernelSU this project's payloads for it are built from, so the daemon
         // a run stages and the manager that talks to it come from the same release. The two are not the
-        // same number: KernelSU's payloads are built from 3.3.1 and the KernelSU-PlusPlus ones from 3.4.2.
+        // same number: KernelSU's payloads are built from 3.3.1 and the KernelSU-Next ones from 3.4.2.
         // Nothing rejects a manager installed by hand in their place.
         assertEquals("3.3.1", KernelSuFlavor.KernelSu.defaultManagerVersion)
-        assertEquals("3.4.2", KernelSuFlavor.KernelSuPlusPlus.defaultManagerVersion)
+        assertEquals("3.4.2", KernelSuFlavor.KernelSuNext.defaultManagerVersion)
         assertEquals(
             "https://github.com/tiann/KernelSU/releases/download/v3.3.1/" +
                 "KernelSU_v3.3.1_32680-release.apk",
@@ -126,8 +126,8 @@ class KernelSuFlavorTest {
               "tag_name": "v3.3.0",
               "assets": [
                 { "name": "android15-6.6_kernelsu.ko", "browser_download_url": "https://example.invalid/ko" },
-                { "name": "KernelSU_PlusPlus_v3.3.0-spoofed_33214-release.apk", "browser_download_url": "https://example.invalid/spoofed.apk" },
-                { "name": "KernelSU_PlusPlus_v3.3.0_33214-release.apk", "browser_download_url": "https://example.invalid/plain.apk" }
+                { "name": "KernelSU_Next_v3.3.0-spoofed_33214-release.apk", "browser_download_url": "https://example.invalid/spoofed.apk" },
+                { "name": "KernelSU_Next_v3.3.0_33214-release.apk", "browser_download_url": "https://example.invalid/plain.apk" }
               ]
             }
         """.trimIndent()
@@ -142,7 +142,7 @@ class KernelSuFlavorTest {
         val body = """
             {
               "assets": [
-                { "name": "KernelSU_PlusPlus_v3.3.0-spoofed_33214-release.apk", "browser_download_url": "https://example.invalid/spoofed.apk" }
+                { "name": "KernelSU_Next_v3.3.0-spoofed_33214-release.apk", "browser_download_url": "https://example.invalid/spoofed.apk" }
               ]
             }
         """.trimIndent()
@@ -161,22 +161,22 @@ class KernelSuFlavorTest {
     @Test
     fun `the configured flavour is preferred and the other one is still usable`() {
         val ksu = profile("ksu", KernelSuFlavor.KernelSu)
-        val plusplus = profile("plusplus", KernelSuFlavor.KernelSuPlusPlus)
+        val plusplus = profile("plusplus", KernelSuFlavor.KernelSuNext)
         val device = snapshot()
 
         // Neither is preferred over the other by position: the flavour is what decides.
-        assertEquals("plusplus", listOf(ksu, plusplus).resolveFor(device, KernelSuFlavor.KernelSuPlusPlus)?.profileId)
+        assertEquals("plusplus", listOf(ksu, plusplus).resolveFor(device, KernelSuFlavor.KernelSuNext)?.profileId)
         assertEquals("ksu", listOf(plusplus, ksu).resolveFor(device, KernelSuFlavor.KernelSu)?.profileId)
     }
 
     @Test
     fun `an exact release still wins inside the preferred flavour`() {
-        val threePart = profile("plusplus-three-part", KernelSuFlavor.KernelSuPlusPlus)
+        val threePart = profile("plusplus-three-part", KernelSuFlavor.KernelSuNext)
             .copy(kernelVersions = setOf("6.6.98"))
-        val exact = profile("plusplus-exact", KernelSuFlavor.KernelSuPlusPlus)
+        val exact = profile("plusplus-exact", KernelSuFlavor.KernelSuNext)
             .copy(kernelVersions = setOf("6.6.98", DEVICE_RELEASE))
 
-        val selected = listOf(threePart, exact).resolveFor(snapshot(), KernelSuFlavor.KernelSuPlusPlus)
+        val selected = listOf(threePart, exact).resolveFor(snapshot(), KernelSuFlavor.KernelSuNext)
 
         assertEquals("plusplus-exact", selected?.profileId)
     }
@@ -186,7 +186,7 @@ class KernelSuFlavorTest {
         // Refusing here would leave a user whose sources hold one flavour with no run and nothing
         // that says which repository to add. The profile says which flavour it is, and the run logs it.
         val selected = listOf(profile("ksu", KernelSuFlavor.KernelSu))
-            .resolveFor(snapshot(), KernelSuFlavor.KernelSuPlusPlus)
+            .resolveFor(snapshot(), KernelSuFlavor.KernelSuNext)
 
         assertEquals("ksu", selected?.profileId)
         assertEquals(KernelSuFlavor.KernelSu, selected?.flavor)
@@ -201,7 +201,7 @@ class KernelSuFlavorTest {
         )
         assertEquals(
             FlavorBootState.OtherFlavorLoaded,
-            flavorBootState(KernelSuFlavor.KernelSuPlusPlus, KernelSuFlavor.KernelSu),
+            flavorBootState(KernelSuFlavor.KernelSuNext, KernelSuFlavor.KernelSu),
         )
     }
 

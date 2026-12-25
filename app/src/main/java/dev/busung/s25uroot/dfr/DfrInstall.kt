@@ -308,7 +308,7 @@ internal object DfrInstall {
      * builds the [STAGE_TWO_PACKAGE] artifact, so a change on one side with no change on the other is a
      * download that nothing installs.
      */
-    const val STAGE_TWO_PACKAGE = "dev.by3uer.rmgplusplus.helper"
+    const val STAGE_TWO_PACKAGE = "dev.by3uer.rmgnext.helper"
     const val STAGE_TWO_ACTIVITY = "dev.busung.s25uroot.dfr.stage2.Stage2Activity"
 
     /**
@@ -337,7 +337,7 @@ internal object DfrInstall {
      * The helper cannot work this out on its own: three managers can be installed at once, they are three
      * different projects' apps, and the only side that knows which one drives the daemon this boot will
      * exec is the app - it is the side that resolved the payload. So it is told, and it is told the feed's
-     * own id (`kernelsu-plusplus`) rather than a package, because the id is the name the extra can be held to
+     * own id (`kernelsu-next`) rather than a package, because the id is the name the extra can be held to
      * by a test while a package is a fact about somebody else's repository.
      */
     const val STAGE_TWO_FLAVOR_EXTRA = "rmg.flavor"
@@ -580,7 +580,7 @@ internal object DfrInstall {
      * Not the payload's own names, because this file is not a run's: a run replaces its staging on every
      * run, and this one may be left there for a while.
      */
-    internal const val SHELL_INSTALL_PATH = "/data/local/tmp/rmgplusplus-stage2.apk"
+    internal const val SHELL_INSTALL_PATH = "/data/local/tmp/rmgnext-stage2.apk"
 
     /**
      * The two files an inject can leave in `/data/system`, for the screen that lists them.
@@ -666,7 +666,7 @@ internal object DfrInstall {
      * 0700 root - is denied to it, and its remaining sources are other apps' copies of *some* KernelSU.
      * Measured on this device, that is what happened: nothing had staged this path, so the helper took
      * `me.weishu.kernelsu`'s bundled `libksud.so` (4,892,712 bytes, byte-for-byte) while the module in
-     * the kernel was KernelSU-PlusPlus 3.4.0 - a daemon whose UAPI does not match the module it would be
+     * the kernel was KernelSU-Next 3.4.0 - a daemon whose UAPI does not match the module it would be
      * asked to drive.
      *
      * Written on every call rather than only when absent, which is the other half of the fix: an existing
@@ -675,7 +675,7 @@ internal object DfrInstall {
      *
      * **A version is not an identity.** The measurement this is built on: two daemons on this phone both
      * answered `ksud 3.4.0 (uapi: 4)` and were 1.2 MB apart - 5,518,544 bytes for the copy the installed
-     * KernelSU-PlusPlus manager had written to `/data/adb/ksud`, 4,230,992 for the payload's own build. A
+     * KernelSU-Next manager had written to `/data/adb/ksud`, 4,230,992 for the payload's own build. A
      * comparison by version called those the same daemon, and a run that followed handed the exploit the
      * installed one: the log ends at `ksud::late_load: Loading kernelsu.ko for KMI android15-6.6` and the
      * kernel panics - measured here as four reboots in twenty minutes, every one of them from a flow that
@@ -761,7 +761,7 @@ internal object DfrInstall {
         // already succeeded - and what it compares the staged daemon against is not "the device" but the file
         // the phone's own installed KernelSU keeps at [INSTALLED_DAEMON]. That file is written by whichever
         // manager is installed, so on a phone whose payload is this project's it is a *different build*:
-        // measured here as 5,518,544 bytes of vanilla KernelSU-PlusPlus 3.4.0 against the payload's own 4,230,992.
+        // measured here as 5,518,544 bytes of vanilla KernelSU-Next 3.4.0 against the payload's own 4,230,992.
         // Worth saying, because that file being another build is exactly the state that used to be staged by
         // mistake - and worth *not* saying as an `[!]`, which read as a failure that had not happened and sent
         // a reader looking for one; the digest above is what was checked.

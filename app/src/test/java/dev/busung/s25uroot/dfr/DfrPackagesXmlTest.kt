@@ -212,8 +212,8 @@ class DfrPackagesXmlTest {
         // own rescue copy and never make one of its own - the same rule as the daemon path.
         assertNotEquals("the backup is named where the other install names its own", ".bak-df-installer", PackagesXml.BACKUP_SUFFIX)
         assertNotEquals("the staged copy is named where the other install names its own", ".new-df-installer", PackagesXml.TEMP_SUFFIX)
-        assertTrue(PackagesXml.BACKUP_SUFFIX, PackagesXml.BACKUP_SUFFIX.contains("rmgplusplus"))
-        assertTrue(PackagesXml.TEMP_SUFFIX, PackagesXml.TEMP_SUFFIX.contains("rmgplusplus"))
+        assertTrue(PackagesXml.BACKUP_SUFFIX, PackagesXml.BACKUP_SUFFIX.contains("rmgnext"))
+        assertTrue(PackagesXml.TEMP_SUFFIX, PackagesXml.TEMP_SUFFIX.contains("rmgnext"))
     }
 
     @Test

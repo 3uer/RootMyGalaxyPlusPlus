@@ -39,7 +39,7 @@ class PayloadChoiceTest {
     private val otherKernel = mine.copy(
         profileId = "pa2q-plusplus-S9360ZHSCCZG1",
         kernelVersions = setOf("6.6.102"),
-        flavor = KernelSuFlavor.KernelSuPlusPlus,
+        flavor = KernelSuFlavor.KernelSuNext,
         sourceLabel = "payloads-plusplus",
         kernelSuVersion = "3.4.0",
     )
@@ -87,9 +87,9 @@ class PayloadChoiceTest {
                 KernelSuFlavor.KernelSu to PayloadTier.Device,
                 KernelSuFlavor.KernelSu to PayloadTier.Generic,
                 KernelSuFlavor.KernelSu to PayloadTier.Susfs,
-                KernelSuFlavor.KernelSuPlusPlus to PayloadTier.Device,
-                KernelSuFlavor.KernelSuPlusPlus to PayloadTier.Generic,
-                KernelSuFlavor.KernelSuPlusPlus to PayloadTier.Susfs,
+                KernelSuFlavor.KernelSuNext to PayloadTier.Device,
+                KernelSuFlavor.KernelSuNext to PayloadTier.Generic,
+                KernelSuFlavor.KernelSuNext to PayloadTier.Susfs,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Device,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Generic,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Susfs,
@@ -105,14 +105,14 @@ class PayloadChoiceTest {
         // The row's own sentence used to carry this, and the sheet hides the row instead: the device tier
         // stages a catalog entry or falls back to the generic daemon, so a flavour that resolves to nothing is
         // a row whose only content is the tier it already is - and the generic row under it says that.
-        val plusplusOnly = rows(deviceCoverage = setOf(KernelSuFlavor.KernelSuPlusPlus))
+        val plusplusOnly = rows(deviceCoverage = setOf(KernelSuFlavor.KernelSuNext))
         assertEquals(
             listOf(
                 KernelSuFlavor.KernelSu to PayloadTier.Generic,
                 KernelSuFlavor.KernelSu to PayloadTier.Susfs,
-                KernelSuFlavor.KernelSuPlusPlus to PayloadTier.Device,
-                KernelSuFlavor.KernelSuPlusPlus to PayloadTier.Generic,
-                KernelSuFlavor.KernelSuPlusPlus to PayloadTier.Susfs,
+                KernelSuFlavor.KernelSuNext to PayloadTier.Device,
+                KernelSuFlavor.KernelSuNext to PayloadTier.Generic,
+                KernelSuFlavor.KernelSuNext to PayloadTier.Susfs,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Generic,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Susfs,
             ),
@@ -136,14 +136,14 @@ class PayloadChoiceTest {
         // The third tier's own feed, read by the sheet's caller and handed in here. A flavour the sources
         // publish no hiding daemon for is a row whose only content is a sentence the run would produce after
         // the tap, so the sheet leaves it out - and the generic row beside it is what covers that phone.
-        val plusplusOnly = rows(susfsCoverage = setOf(KernelSuFlavor.KernelSuPlusPlus))
+        val plusplusOnly = rows(susfsCoverage = setOf(KernelSuFlavor.KernelSuNext))
         assertEquals(
             listOf(
                 KernelSuFlavor.KernelSu to PayloadTier.Device,
                 KernelSuFlavor.KernelSu to PayloadTier.Generic,
-                KernelSuFlavor.KernelSuPlusPlus to PayloadTier.Device,
-                KernelSuFlavor.KernelSuPlusPlus to PayloadTier.Generic,
-                KernelSuFlavor.KernelSuPlusPlus to PayloadTier.Susfs,
+                KernelSuFlavor.KernelSuNext to PayloadTier.Device,
+                KernelSuFlavor.KernelSuNext to PayloadTier.Generic,
+                KernelSuFlavor.KernelSuNext to PayloadTier.Susfs,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Device,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Generic,
             ),
@@ -162,7 +162,7 @@ class PayloadChoiceTest {
             listOf(
                 KernelSuFlavor.KernelSu to PayloadTier.Device,
                 KernelSuFlavor.KernelSu to PayloadTier.Generic,
-                KernelSuFlavor.KernelSuPlusPlus to PayloadTier.Generic,
+                KernelSuFlavor.KernelSuNext to PayloadTier.Generic,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Generic,
                 KernelSuFlavor.ReSukiSU to PayloadTier.Susfs,
             ),
@@ -175,14 +175,14 @@ class PayloadChoiceTest {
 
     @Test
     fun `the flavour lens is the one control that reaches the universal rows`() {
-        // A row that loads KernelSU-PlusPlus is a KernelSU-PlusPlus row, so the chips apply to both groups - the lens
+        // A row that loads KernelSU-Next is a KernelSU-Next row, so the chips apply to both groups - the lens
         // is a question about what a candidate stages, and a universal row stages a KernelSU like any other.
-        val plusplus = rows(fitsDeviceOnly = true, flavor = KernelSuFlavor.KernelSuPlusPlus)
+        val plusplus = rows(fitsDeviceOnly = true, flavor = KernelSuFlavor.KernelSuNext)
         assertEquals(
             listOf(
-                KernelSuFlavor.KernelSuPlusPlus to PayloadTier.Device,
-                KernelSuFlavor.KernelSuPlusPlus to PayloadTier.Generic,
-                KernelSuFlavor.KernelSuPlusPlus to PayloadTier.Susfs,
+                KernelSuFlavor.KernelSuNext to PayloadTier.Device,
+                KernelSuFlavor.KernelSuNext to PayloadTier.Generic,
+                KernelSuFlavor.KernelSuNext to PayloadTier.Susfs,
             ),
             plusplus.universal.map { it.flavor to it.tier },
         )
@@ -211,7 +211,7 @@ class PayloadChoiceTest {
             rows(query = "resukisu").universal.map { it.tier },
         )
         // And by the flavour's id, which is what the feed writes and what somebody copying from one may type.
-        assertEquals(3, rows(query = "kernelsu-plusplus").universal.size)
+        assertEquals(3, rows(query = "kernelsu-next").universal.size)
     }
 
     @Test

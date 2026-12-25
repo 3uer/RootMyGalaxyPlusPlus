@@ -23,7 +23,7 @@ class ManagerInstallTest {
 
     @Test
     fun `the install is a package manager install the shell user holds by itself`() {
-        val command = ManagerInstall.installCommand("/data/local/tmp/rmgplusplus-manager.apk")
+        val command = ManagerInstall.installCommand("/data/local/tmp/rmgnext-manager.apk")
         assertTrue(
             "the manager is no longer installed with the package manager, so it would need root where the " +
                 "shell user already holds this permission: $command",
@@ -32,7 +32,7 @@ class ManagerInstallTest {
         assertTrue(
             "the installed copy is not the one the shell user can read, so the install would be refused " +
                 "for a file it cannot open: $command",
-            command.contains("'/data/local/tmp/rmgplusplus-manager.apk'"),
+            command.contains("'/data/local/tmp/rmgnext-manager.apk'"),
         )
         // `-r` so an earlier attempt's copy is replaced rather than refused, and `-d` because a version a
         // user named can legitimately be older than the one installed.
@@ -46,11 +46,11 @@ class ManagerInstallTest {
         // Two flavours are two different projects' apps and two versions are two different downloads, so one
         // file for either would have a run install a manager the Settings row never offered. The name is
         // built from the two facts rather than from a counter, because it is also the cache key.
-        val path = ManagerInstall.apkFileName("kernelsu-plusplus", "3.4.0")
-        assertEquals("kernelsu-plusplus-3.4.0.apk", path)
+        val path = ManagerInstall.apkFileName("kernelsu-next", "3.4.0")
+        assertEquals("kernelsu-next-3.4.0.apk", path)
         assertFalse(
             "two versions of one flavour share a file, so a run would install whichever was downloaded first",
-            path == ManagerInstall.apkFileName("kernelsu-plusplus", "3.5.0"),
+            path == ManagerInstall.apkFileName("kernelsu-next", "3.5.0"),
         )
         assertFalse(
             "two flavours share a file, so one project's manager would be installed for the other",
@@ -234,7 +234,7 @@ class ManagerInstallTest {
     fun `an outcome is put into words in one place`() {
         // Three callers ask for this: the sheet, the run's own step, and anything after it. The choice is
         // pure so it can be held here - the sentence a verdict gets, and the two arguments it must carry.
-        val flavor = KernelSuFlavor.KernelSuPlusPlus
+        val flavor = KernelSuFlavor.KernelSuNext
         assertEquals(
             ManagerSentence(R.string.manager_present, listOf(flavor.label, "3.4.0")),
             managerOutcomeLine(

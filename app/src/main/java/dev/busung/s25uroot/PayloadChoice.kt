@@ -17,7 +17,7 @@ package dev.busung.s25uroot
  * by no source, so the device toggle has nothing to say about them and it is on by default, so a filter that
  * hid them would hide them on the default state of the sheet. That would be the exact inversion of what this
  * path is for: it is the one flow that works on a phone no source has an entry for. The flavour lens does
- * apply, because a row that loads KernelSU-PlusPlus is a KernelSU-PlusPlus row and the chips are a lens on what a
+ * apply, because a row that loads KernelSU-Next is a KernelSU-Next row and the chips are a lens on what a
  * candidate stages.
  *
  * ## What the row says, where the card had a dialog

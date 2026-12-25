@@ -8,9 +8,9 @@ It is an independent fork of [Root My Galaxy](https://github.com/BuSung-dev/Root
 The app keeps the original payload system and adds support for KernelSU-Next, ReSukiSU,  
 SUSFS payloads, three different root-on-boot methods, Shizuku integration, and repair tools.
 
-Package name: `dev.by3uer.rmgplusplus`
+Package name: `dev.by3uer.rmgnext`
 
-[Latest release](https://github.com/3uer/RootMyGalaxyPlusPlus/releases)
+[Latest release](https://github.com/3uer/RootMyGalaxyNext/releases)
 
 Payloads are maintained in [Root-My-Galaxy-Payloads](https://github.com/rushiranpise/Root-My-Galaxy-Payloads).
 

@@ -34,7 +34,7 @@ import android.content.SharedPreferences
 internal object DmcGate {
 
     /** This APK's own preferences file, separate from anything the app owns. */
-    private const val PREFERENCES = "rmgplusplus_dmc"
+    private const val PREFERENCES = "rmgnext_dmc"
 
     private const val KEY_ENABLED = "enabled"
 

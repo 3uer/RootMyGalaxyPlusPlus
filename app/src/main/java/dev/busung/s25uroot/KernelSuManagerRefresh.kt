@@ -60,7 +60,7 @@ internal object KernelSuManagerRefresh {
      * check would be a second answer to a question that can change in between - and because it keeps
      * the log honest: the marker is printed only by the branch that stopped something. Both uses of
      * the name are quoted, because a manager's package is a string this app reads off the device and
-     * not one it chose: KernelSU-PlusPlus's spoofed manager build rewrites its own package name.
+     * not one it chose: KernelSU-Next's spoofed manager build rewrites its own package name.
      */
     internal fun stopCommand(packageName: String): String {
         val quoted = shellQuote(packageName)

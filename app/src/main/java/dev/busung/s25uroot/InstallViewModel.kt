@@ -2825,14 +2825,14 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
         /**
          * Where a wireless run stages its helper, payload and log, all under the shell's own directory.
          *
-         * The `rmgplusplus-` prefix is the fork's own generation of names. Both installs share one
+         * The `rmgnext-` prefix is the fork's own generation of names. Both installs share one
          * `/data/local/tmp`, and the names this app is free to choose are chosen apart from the ones the
          * app it came from writes - [StagedResidue] is the whole picture, and the residue screen reads
          * it.
          */
-        private const val ADB_HELPER_PATH = "/data/local/tmp/rmgplusplus-ksud-helper"
-        private const val ADB_PAYLOAD_PATH = "/data/local/tmp/rmgplusplus-payload"
-        private const val ADB_LOG_PATH = "/data/local/tmp/rmgplusplus-exploit.log"
+        private const val ADB_HELPER_PATH = "/data/local/tmp/rmgnext-ksud-helper"
+        private const val ADB_PAYLOAD_PATH = "/data/local/tmp/rmgnext-payload"
+        private const val ADB_LOG_PATH = "/data/local/tmp/rmgnext-exploit.log"
 
         /**
          * The exploit's environment, spelled once, and identical to the official app's.
@@ -2902,9 +2902,9 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
         private const val RECEIPT_VERIFIED = "verified"
         private const val P0_OFFSET_MAX = 0x1f0000L
         private const val P0_OFFSET_MASK = 0xffffL
-        private const val SHIZUKU_LOG_PATH = "/data/local/tmp/rmgplusplus-shizuku-exploit.log"
-        private const val SHIZUKU_HELPER_PATH = "/data/local/tmp/rmgplusplus-helper"
-        private const val SHIZUKU_PAYLOAD_PATH = "/data/local/tmp/rmgplusplus-shizuku-payload"
+        private const val SHIZUKU_LOG_PATH = "/data/local/tmp/rmgnext-shizuku-exploit.log"
+        private const val SHIZUKU_HELPER_PATH = "/data/local/tmp/rmgnext-helper"
+        private const val SHIZUKU_PAYLOAD_PATH = "/data/local/tmp/rmgnext-shizuku-payload"
         private const val SHIZUKU_KSUD_PATH = KSUD_PATH
         private const val SHIZUKU_KSUD_STAGE_PATH = KSUD_STAGE_PATH
 

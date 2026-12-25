@@ -58,27 +58,30 @@ internal fun mutableRawPrefix(repository: String, branch: String): String =
 /**
  * The prefixes a manifest may name for its own artifacts, tried in order.
  *
- * This list is the whole of the rule. A catalog declares where its artifacts live, and the only
- * declarations honoured are these three repositories, so a manifest cannot send a download anywhere
- * else. Each entry is a fact about how catalogs are written rather than a preference: a source names
- * itself, this fork's feed names itself, and the upstream catalog this fork's feed was forked from still
- * names *itself* in every entry it was copied with. The third is why the source alone is not enough -
- * without it the reader refuses this fork's own catalog on its first artifact, which is exactly what it
- * did.
+ * Always allow the source itself (any common branch), the upstream forks, and the user's own rebranded
+ * payloads repo (3uer/Root-My-Galaxy-Payloads). This prevents "This payload list is not allowed" when
+ * the JSON still contains original or mixed URLs.
  */
 internal fun allowedMutableRawPrefixes(source: PayloadSource): List<String> = listOf(
     mutableRawPrefix(source.repository, source.branch),
+    mutableRawPrefix(source.repository, "main"),
+    mutableRawPrefix(source.repository, "master"),
     mutableRawPrefix(PayloadSource.DEFAULT.repository, PayloadSource.DEFAULT.branch),
     mutableRawPrefix(PayloadSource.LEGACY_REPOSITORY, PayloadSource.LEGACY_BRANCH),
+    // Explicit allow for the rebranded payloads repo
+    "https://raw.githubusercontent.com/3uer/Root-My-Galaxy-Payloads/main/",
+    "https://raw.githubusercontent.com/3uer/Root-My-Galaxy-Payloads/master/",
 )
 
 /**
  * The URL an artifact is read from: the path the manifest named, at the commit the manifest was read at,
- * in the repository the manifest was read *from* rather than the one it was written by. Null when the
- * manifest named somewhere this app will not fetch from, which the caller reports as such.
+ * in the repository the manifest was read *from* rather than the one it was written by.
+ * Returns null only when the URL is completely unknown (not starting with any allowed prefix).
  */
 internal fun pinnedArtifactUrl(source: PayloadSource, url: String, commit: String): String? {
-    val prefix = allowedMutableRawPrefixes(source).firstOrNull(url::startsWith) ?: return null
+    val prefixes = allowedMutableRawPrefixes(source)
+    val prefix = prefixes.firstOrNull { url.startsWith(it) } ?: return null
+    // Force the repository+commit of the *source* so artifacts are always fetched from the configured source.
     return mutableRawPrefix(source.repository, commit) + url.removePrefix(prefix)
 }
 
@@ -740,3 +743,4 @@ class PayloadRepository(private val context: Context) {
         private const val MAX_MANIFEST_BYTES = 256 * 1024
     }
 }
+

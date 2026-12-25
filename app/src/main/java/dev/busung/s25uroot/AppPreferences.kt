@@ -353,7 +353,7 @@ object AppPreferences {
     /**
      * The package the app should open for [flavor], when the user named one.
      *
-     * Stored because a manager's package cannot always be known ahead of time: KernelSU-PlusPlus's
+     * Stored because a manager's package cannot always be known ahead of time: KernelSU-Next's
      * spoofed build rewrites its own to three random words on every release, so the only thing that
      * can address it is a choice made on the phone that has it installed.
      */

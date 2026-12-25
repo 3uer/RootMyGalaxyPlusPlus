@@ -60,10 +60,10 @@ object PackagesXml {
      * [TEMP_SUFFIX] is not written by a successful write at all: it is the file a failed direct write
      * leaves behind, and the log names the manual `mv` that finishes the job.
      */
-    const val BACKUP_SUFFIX = ".bak-rmgplusplus"
+    const val BACKUP_SUFFIX = ".bak-rmgnext"
 
     /** The staged copy a rename swap writes before replacing packages.xml with it. */
-    const val TEMP_SUFFIX = ".new-rmgplusplus"
+    const val TEMP_SUFFIX = ".new-rmgnext"
 
     /**
      * The two things the uninstall prints about our key, named here because the app reads them back.

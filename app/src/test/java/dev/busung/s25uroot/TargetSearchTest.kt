@@ -24,7 +24,7 @@ class TargetSearchTest {
     private val otherKernel = mine.copy(
         profileId = "pa2q-plusplus-S9360ZHSCCZG1",
         kernelVersions = setOf("6.6.102"),
-        flavor = KernelSuFlavor.KernelSuPlusPlus,
+        flavor = KernelSuFlavor.KernelSuNext,
         sourceLabel = "payloads-plusplus",
         kernelSuVersion = "3.4.0",
     )
@@ -66,7 +66,7 @@ class TargetSearchTest {
     fun `search finds a target by the KernelSU it stages`() {
         // "Which of these stages the release I have a manager for" is a question someone can arrive
         // with, and the answer must not depend on whether the entry's name happens to spell it out -
-        // some do ("Galaxy S25 Ultra | KernelSU-PlusPlus 3.4.0") and the ones this field was added for do not.
+        // some do ("Galaxy S25 Ultra | KernelSU-Next 3.4.0") and the ones this field was added for do not.
         assertEquals(listOf(otherKernel.profileId), found("3.4.0"))
     }
 
@@ -110,7 +110,7 @@ class TargetSearchTest {
         // The two entries that take the default flavour are one answer and the PlusPlus entry is the other,
         // which is what makes the control useful: it is a lens on the field, not on the entry's name.
         assertEquals(listOf(mine.profileId, otherDevice.profileId), staging(KernelSuFlavor.KernelSu))
-        assertEquals(listOf(otherKernel.profileId), staging(KernelSuFlavor.KernelSuPlusPlus))
+        assertEquals(listOf(otherKernel.profileId), staging(KernelSuFlavor.KernelSuNext))
     }
 
     @Test
@@ -126,15 +126,15 @@ class TargetSearchTest {
         // The question the two are asked together: "the PlusPlus payloads for this phone" is one answer, and
         // "the PlusPlus payloads for some other device" is nothing - which is a state the sheet names.
         assertTrue(
-            visibleTargets(catalog, device, fitsDeviceOnly = true, query = "", flavor = KernelSuFlavor.KernelSuPlusPlus)
+            visibleTargets(catalog, device, fitsDeviceOnly = true, query = "", flavor = KernelSuFlavor.KernelSuNext)
                 .isEmpty(),
         )
-        assertEquals(listOf(otherKernel.profileId), staging(KernelSuFlavor.KernelSuPlusPlus))
+        assertEquals(listOf(otherKernel.profileId), staging(KernelSuFlavor.KernelSuNext))
         assertEquals(
             listOf(otherKernel.profileId),
-            visibleTargets(catalog, device, false, "3.4.0", KernelSuFlavor.KernelSuPlusPlus).map { it.profileId },
+            visibleTargets(catalog, device, false, "3.4.0", KernelSuFlavor.KernelSuNext).map { it.profileId },
         )
-        assertTrue(visibleTargets(catalog, device, false, "S9210", KernelSuFlavor.KernelSuPlusPlus).isEmpty())
+        assertTrue(visibleTargets(catalog, device, false, "S9210", KernelSuFlavor.KernelSuNext).isEmpty())
     }
 
     @Test
