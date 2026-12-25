@@ -6,6 +6,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -39,6 +40,33 @@ private val AppTypography = Typography(
     labelMedium = TextStyle(fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium),
 )
 
+// Fixed charcoal + cyan palette. Distinct from the upstream blue Material look.
+private val Cyan = Color(0xFF3EC8E0)
+private val CyanDim = Color(0xFF2A9BB0)
+private val Charcoal = Color(0xFF0F0F0F)
+private val CharcoalSurface = Color(0xFF1A1A1A)
+private val CharcoalSurfaceVariant = Color(0xFF242424)
+private val OnSurface = Color(0xFFE8E8E8)
+private val OnSurfaceVariant = Color(0xFFB0B0B0)
+
+private val CharcoalCyanDark = darkColorScheme(
+    primary = Cyan,
+    onPrimary = Charcoal,
+    primaryContainer = CyanDim,
+    onPrimaryContainer = Color.White,
+    secondary = CyanDim,
+    onSecondary = Charcoal,
+    tertiary = Color(0xFF45B5AA),
+    background = Charcoal,
+    onBackground = OnSurface,
+    surface = CharcoalSurface,
+    onSurface = OnSurface,
+    surfaceVariant = CharcoalSurfaceVariant,
+    onSurfaceVariant = OnSurfaceVariant,
+    outline = Color(0xFF3A3A3A),
+    outlineVariant = Color(0xFF2A2A2A),
+)
+
 private fun accentSeed(context: Context, accentColor: AccentColor): Color = when (accentColor) {
     AccentColor.Dynamic -> Color(context.getColor(android.R.color.system_accent1_500))
     AccentColor.Blue -> Color(0xFF415F91)
@@ -60,7 +88,12 @@ fun RootMyGalaxyTheme(
         AppThemeMode.Light -> false
         AppThemeMode.Dark -> true
     }
-    val colors = if (accentColor == AccentColor.Dynamic) {
+
+    // Force the charcoal+cyan scheme in dark mode for a distinct look.
+    // Light mode and dynamic still fall through to the existing logic.
+    val colors = if (darkTheme && accentColor == AccentColor.Dynamic) {
+        CharcoalCyanDark
+    } else if (accentColor == AccentColor.Dynamic) {
         if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else {
         val generatedColors = rememberDynamicColorScheme(
@@ -84,11 +117,7 @@ fun RootMyGalaxyTheme(
             isAppearanceLightStatusBars = !darkTheme
             isAppearanceLightNavigationBars = !darkTheme
         }
-        // The notification is drawn by the system and cannot read any of this, so the verdict colours are
-        // handed over here - the one place in the app that has them as plain values.
         VerdictTint.update(colors)
-        // The same for the helper's screen, which is a different APK drawn in the platform's theme: it
-        // gets the window it is being asked to look like, not a palette of its own to keep in step.
         HelperTint.update(colors, darkTheme)
     }
 
