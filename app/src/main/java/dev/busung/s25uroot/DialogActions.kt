@@ -278,7 +278,7 @@ private fun AppActionLabel(action: AppAction) {
         } else {
             stringResource(action.label, *action.labelArgs.toTypedArray())
         },
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.labelLarge,
         textAlign = TextAlign.Center,
         maxLines = 2,
     )
@@ -311,10 +311,10 @@ internal fun appActionColors(role: AppActionRole): ButtonColors = when (role) {
 }
 
 /** How tall every answer is, whatever it says. */
-private val ACTION_HEIGHT = 44.dp
+private val ACTION_HEIGHT = 48.dp
 
 /** The gap between two answers, across and down. */
-private val ACTION_SPACING = 6.dp
+private val ACTION_SPACING = 8.dp
 
 /**
  * How much room a label is given inside its button.
@@ -322,7 +322,7 @@ private val ACTION_SPACING = 6.dp
  * Well under the platform's own 24 dp a side, which is sized for a button that has a dialog's whole width:
  * an answer in a row of three has a third of it, and that padding comes straight out of the words.
  */
-private val ACTION_PADDING = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
+private val ACTION_PADDING = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
 
 /**
  * The spinner an in-flight answer carries.
