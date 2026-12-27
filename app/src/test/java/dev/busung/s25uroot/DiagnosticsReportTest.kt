@@ -29,7 +29,7 @@ class DiagnosticsReportTest {
         shizukuGranted = shizukuGranted,
         wirelessDebuggingEnabled = wirelessDebuggingEnabled,
         adbKeySaved = adbKeySaved,
-        adbAuthState = "Saved but not verified",
+        adbAuthState = "Valid",
         managerCount = managerCount,
         warningCount = warningCount,
         errorCount = errorCount,
