@@ -1280,4 +1280,11 @@ Hold Power and Volume Down together for 7 seconds to Reboot it from there.</stri
         <item quantity="one">This run and its log will be permanently removed.</item>
         <item quantity="other">These runs and their logs will be permanently removed.</item>
     </plurals>
+    <string name="diagnostics_title">Diagnostics</string>
+    <string name="diagnostics_subtitle">Read-only health check for this device</string>
+    <string name="diagnostics_running">Collecting device and service information…</string>
+    <string name="diagnostics_failed">The diagnostics report could not be generated. Check the app log for details.</string>
+    <string name="diagnostics_summary">%1$d problem(s) · %2$d warning(s) · %3$d unknown</string>
+    <string name="diagnostics_copy">Copy report</string>
+    <string name="diagnostics_copied">Diagnostics report copied</string>
 </resources>
