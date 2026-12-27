@@ -66,4 +66,11 @@
     <string name="updater_button_download">Скачать и установить</string>
     <string name="history_delete">Удалить</string>
     <string name="history_clear_all">Очистить историю</string>
+    <string name="diagnostics_title">Диагностика</string>
+    <string name="diagnostics_subtitle">Безопасная проверка состояния устройства</string>
+    <string name="diagnostics_running">Собираем сведения об устройстве и службах…</string>
+    <string name="diagnostics_failed">Не удалось создать отчёт. Подробности смотри в журнале приложения.</string>
+    <string name="diagnostics_summary">Проблем: %1$d · предупреждений: %2$d · неизвестно: %3$d</string>
+    <string name="diagnostics_copy">Копировать отчёт</string>
+    <string name="diagnostics_copied">Отчёт диагностики скопирован</string>
 </resources>
