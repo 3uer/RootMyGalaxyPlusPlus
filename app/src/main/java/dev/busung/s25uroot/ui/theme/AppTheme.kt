@@ -95,12 +95,12 @@ fun RootMyGalaxyTheme(
 @Composable
 internal fun appSwitchColors(): androidx.compose.material3.SwitchColors =
     androidx.compose.material3.SwitchDefaults.colors(
-        checkedThumbColor = Color(0xFFE7EDF0),
-        checkedTrackColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+        checkedThumbColor = Color(0xFF1B242B),
+        checkedTrackColor = Color(0xFF8A969D),
         uncheckedThumbColor = Color(0xFFD5DDE1),
         uncheckedTrackColor = Color(0xFF59666D),
-        disabledCheckedThumbColor = Color(0xFFADB9C0),
-        disabledCheckedTrackColor = androidx.compose.material3.MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
+        disabledCheckedThumbColor = Color(0xFF8B969C),
+        disabledCheckedTrackColor = Color(0xFF46535B),
         disabledUncheckedThumbColor = Color(0xFF8B969C),
         disabledUncheckedTrackColor = Color(0xFF303B43),
     )
