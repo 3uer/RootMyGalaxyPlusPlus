@@ -25,6 +25,18 @@ package dev.busung.s25uroot
  * lives here rather than at the screens that report failures: a message that blamed the switch for a
  * write refused by something else would talk people out of the guard that was working.
  */
+/**
+ * Whether a failed bootstrap attempt should be retried after KernelSU becomes available.
+ *
+ * The retry is deliberately limited to runs that will load KernelSU and have not verified even
+ * one protected device. A root-only run has no later KernelSU shell to retry through.
+ */
+internal fun shouldRetryPartitionProtection(
+    loadKernelSu: Boolean,
+    protectionEnabled: Boolean,
+    protectedDevices: Int,
+): Boolean = loadKernelSu && protectionEnabled && protectedDevices <= 0
+
 internal object PartitionReadOnly {
 
     /** The asset holding the script, so the name is not written out at each call site. */
