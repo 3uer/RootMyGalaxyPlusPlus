@@ -1,31 +1,59 @@
 #!/system/bin/sh
 #
-# Marks the block devices an image could be written to read-only, for as long as this boot lasts.
+# Marks image partitions read-only for the lifetime of this boot.
+# Samsung devices do not all expose by-name links at /dev/block/by-name:
+# many place them under /dev/block/platform/*/by-name.
 #
-# This runs with bootstrap root, which is the window where an unfamiliar payload is executing and the
-# only root on the device is temporary. Setting these devices read-only at that point is what keeps a
-# write to a boot or vbmeta partition from turning a rooted phone into one that only download mode can
-# see. It is opt-in because it also stops the writes a person may legitimately intend - flashing from
-# the phone, or a kernel installer that writes a partition directly - and nothing here can tell the
-# two apart.
-#
-# `blockdev --setro` sets the flag on the kernel's block device, so it lasts until reboot and applies
-# to every writer. Download-mode flashing is unaffected: that runs in the bootloader, not this kernel.
-#
-# The last line is the number of devices that were set, which is the app's whole interface to this.
-partitions="boot dtbo init_boot vendor_boot"
-# Dynamic partitions
-partitions="${partitions} super"
-# CSC
-partitions="${partitions} optics prism"
-# AVB
-partitions="${partitions} vbmeta"
+# Keep diagnostics on stdout because the helper captures a single merged stream.
+# The final line remains the numeric count consumed by PartitionReadOnly.countFrom.
 
 count=0
-for p in ${partitions}; do
-  [ -e "/dev/block/by-name/${p}" ] && blockdev --setro "/dev/block/by-name/${p}" 2>/dev/null && count=$((count+1))
-  # Include A/B slots
-  [ -e "/dev/block/by-name/${p}_a" ] && blockdev --setro "/dev/block/by-name/${p}_a" 2>/dev/null && count=$((count+1))
-  [ -e "/dev/block/by-name/${p}_b" ] && blockdev --setro "/dev/block/by-name/${p}_b" 2>/dev/null && count=$((count+1))
+found=0
+failed=0
+
+if ! command -v blockdev >/dev/null 2>&1; then
+  echo "ERROR: blockdev command is unavailable"
+  echo 0
+  exit 0
+fi
+
+set_partition() {
+  name="$1"
+  for dir in /dev/block/by-name /dev/block/platform/*/by-name /dev/block/platform/*/*/by-name; do
+    [ -d "$dir" ] || continue
+    path="$dir/$name"
+    [ -e "$path" ] || continue
+    found=$((found + 1))
+    if output=$(blockdev --setro "$path" 2>&1); then
+      count=$((count + 1))
+      echo "SET: $path"
+      return 0
+    else
+      failed=$((failed + 1))
+      if [ -n "$output" ]; then
+        echo "FAIL: $path: $output"
+      else
+        echo "FAIL: $path: blockdev --setro returned non-zero"
+      fi
+    fi
+  done
+  return 0
+}
+
+partitions="boot dtbo init_boot vendor_boot super optics prism vbmeta"
+for p in $partitions; do
+  set_partition "$p"
+  set_partition "${p}_a"
+  set_partition "${p}_b"
 done
-echo ${count}
+
+if [ "$found" -eq 0 ]; then
+  echo "ERROR: no matching by-name block devices found in supported locations"
+elif [ "$count" -eq 0 ]; then
+  echo "ERROR: found $found candidate(s), but none could be marked read-only"
+else
+  echo "SUMMARY: protected $count device(s); found $found candidate(s); failed $failed"
+fi
+
+# Keep this as the last numeric-only line: the app parses it as the protected count.
+echo "$count"
