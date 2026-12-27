@@ -25,9 +25,15 @@ set_partition() {
     [ -e "$path" ] || continue
     found=$((found + 1))
     if output=$(blockdev --setro "$path" 2>&1); then
-      count=$((count + 1))
-      echo "SET: $path"
-      return 0
+      # A successful exit is not enough: verify the kernel reports the device as read-only.
+      readback=$(blockdev --getro "$path" 2>&1) || readback=""
+      if [ "$readback" = "1" ]; then
+        count=$((count + 1))
+        echo "SET: $path (verified read-only)"
+        return 0
+      fi
+      failed=$((failed + 1))
+      echo "VERIFY FAIL: $path: blockdev --getro returned ${readback:-no result}, expected 1"
     else
       failed=$((failed + 1))
       if [ -n "$output" ]; then
