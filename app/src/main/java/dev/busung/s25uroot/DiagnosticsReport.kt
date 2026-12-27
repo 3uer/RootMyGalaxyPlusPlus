@@ -149,11 +149,14 @@ internal data class DiagnosticsReport(
                 DiagnosticCheck(
                     id = "manager",
                     title = "KernelSU managers",
-                    detail = "${facts.managerCount.coerceAtLeast(0)} recognized manager app(s) installed",
-                    severity = if (facts.managerCount > 0) {
-                        DiagnosticSeverity.Pass
-                    } else {
-                        DiagnosticSeverity.Warning
+                    detail = when {
+                        facts.managerCount < 0 -> "Installed manager apps could not be inspected"
+                        else -> "${facts.managerCount} recognized manager app(s) installed"
+                    },
+                    severity = when {
+                        facts.managerCount < 0 -> DiagnosticSeverity.Unknown
+                        facts.managerCount > 0 -> DiagnosticSeverity.Pass
+                        else -> DiagnosticSeverity.Warning
                     },
                 ),
                 DiagnosticCheck(
