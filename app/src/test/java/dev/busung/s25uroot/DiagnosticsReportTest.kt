@@ -124,6 +124,20 @@ class DiagnosticsReportTest {
     }
 
     @Test
+    fun deniedShizukuElevationIsUnknownRatherThanNoRoot() {
+        assertEquals(
+            null,
+            rootDiagnosticState(
+                appProbeActive = false,
+                appSuFailure = SuProbe.Failure.DENIED,
+                shizukuReady = true,
+                shizukuDirect = ShizukuController.ShellResult(0, "uid=2000(shell)"),
+                shizukuElevated = ShizukuController.ShellResult(1, "permission denied"),
+            ),
+        )
+    }
+
+    @Test
     fun unreadableRootIsUnknownRatherThanNotRooted() {
         val report = DiagnosticsReport.from(facts(rootActive = null))
         val root = report.checks.single { it.id == "root" }
