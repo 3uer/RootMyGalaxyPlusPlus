@@ -110,6 +110,14 @@ class GenericDaemonFeedTest {
     }
 
     @Test
+    fun `only a 404 marks an optional generic feed as absent`() {
+        assertTrue(isMissingOptionalGenericFeed(IllegalArgumentException("HTTP 404")))
+        assertFalse(isMissingOptionalGenericFeed(IllegalArgumentException("HTTP 403")))
+        assertFalse(isMissingOptionalGenericFeed(IllegalArgumentException("invalid JSON")))
+        assertFalse(isMissingOptionalGenericFeed(IllegalStateException("timeout")))
+    }
+
+    @Test
     fun `a flavour this build does not know is dropped and named`() {
         // Never read as the default: installing the other project's KernelSU because a name looked close is
         // the one outcome nobody can explain afterwards.
