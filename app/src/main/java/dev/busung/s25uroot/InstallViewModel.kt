@@ -2310,20 +2310,25 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
         }
         val result = runHelper("-c", script)
         val count = PartitionReadOnly.countFrom(result.output)
+        // Keep the helper's per-device result: a bare zero hid whether the path was absent,
+        // blockdev was unavailable, or the kernel rejected the operation.
+        result.output.lineSequence()
+            .map(String::trim)
+            .filter(String::isNotEmpty)
+            .forEach(::appendLog)
         if (count >= 1) {
             appendLog(app.getString(R.string.log_ro_blocks_successful, count))
+            AppLog.info(RUN_LOG_TAG, "Set $count partitions read-only for this boot")
         } else {
             appendLog(app.getString(R.string.log_ro_blocks_failed))
+            AppLog.warn(
+                RUN_LOG_TAG,
+                "Partition protection could not be enabled: " +
+                    result.output.lineSequence().filter(String::isNotBlank).take(4).joinToString("; ")
+                        .take(600).ifBlank { "helper returned no diagnostic output" },
+            )
         }
         protectedDevices = count
-        AppLog.info(
-            RUN_LOG_TAG,
-            if (count >= 1) {
-                "Set $count partitions read-only for this boot"
-            } else {
-                "Partition protection was on, but no block device could be set read-only"
-            },
-        )
         // Marked after the line above, so the scan that attributes a later failure to the protection
         // starts below the line that reports it rather than reading it back as evidence.
         protectedFrom = mutableState.value.log.length
