@@ -19,6 +19,7 @@ internal data class DiagnosticsFacts(
     val rootActive: Boolean?,
     val shizukuRunning: Boolean,
     val shizukuGranted: Boolean,
+    val wirelessStateReadable: Boolean = true,
     val wirelessDebuggingEnabled: Boolean,
     val adbKeySaved: Boolean,
     val adbAuthState: String,
@@ -135,11 +136,13 @@ internal data class DiagnosticsReport(
                     id = "wireless_adb",
                     title = "Wireless debugging",
                     detail = when {
+                        !facts.wirelessStateReadable -> "Wireless debugging state could not be read"
                         !facts.wirelessDebuggingEnabled -> "Wireless debugging is off"
                         !facts.adbKeySaved -> "Enabled; no pairing key is stored"
                         else -> facts.adbAuthState.ifBlank { "Pairing is saved but not verified" }
                     },
                     severity = when {
+                        !facts.wirelessStateReadable -> DiagnosticSeverity.Unknown
                         !facts.wirelessDebuggingEnabled -> DiagnosticSeverity.Warning
                         !facts.adbKeySaved -> DiagnosticSeverity.Warning
                         facts.adbAuthState.equals("Valid", ignoreCase = true) -> DiagnosticSeverity.Pass
