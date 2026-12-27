@@ -46,6 +46,42 @@ class DiagnosticsReportTest {
     }
 
     @Test
+    fun activeRootIsExplicitlyDescribedAsTemporaryForThisBoot() {
+        val root = DiagnosticsReport.from(facts()).checks.single { it.id == "root" }
+        assertEquals("Temporary KernelSU root", root.title)
+        assertTrue(root.detail.contains("active for this boot"))
+        assertEquals(DiagnosticSeverity.Pass, root.severity)
+    }
+
+    @Test
+    fun shizukuRootAnswerRecognizesUidZero() {
+        assertTrue(
+            isRootDiagnosticAnswer(
+                ShizukuController.ShellResult(0, "uid=0(root) gid=0(root) groups=0(root)"),
+            ),
+        )
+    }
+
+    @Test
+    fun nonRootShizukuAnswerIsNotRoot() {
+        assertEquals(
+            false,
+            isRootDiagnosticAnswer(
+                ShizukuController.ShellResult(0, "uid=2000(shell) gid=2000(shell)"),
+            ),
+        )
+    }
+
+    @Test
+    fun failedShizukuCommandIsNotRoot() {
+        assertEquals(false, isRootDiagnosticAnswer(null))
+        assertEquals(
+            false,
+            isRootDiagnosticAnswer(ShizukuController.ShellResult(1, "permission denied")),
+        )
+    }
+
+    @Test
     fun unreadableRootIsUnknownRatherThanNotRooted() {
         val report = DiagnosticsReport.from(facts(rootActive = null))
         val root = report.checks.single { it.id == "root" }
