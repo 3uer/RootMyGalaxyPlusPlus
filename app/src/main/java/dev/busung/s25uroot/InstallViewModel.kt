@@ -2299,21 +2299,9 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
     }.toTypedArray()
 
     /**
-     * Runs a privileged maintenance script through the best transport available.
-     *
-     * The helper's handoff socket only exists to cross the pre-KernelSU boundary, and once
-     * KernelSU has loaded a Samsung kernel may refuse new connects to it while KernelSU itself is
-     * healthy - which is exactly when these module scripts run. KernelSU's own root shell is
-     * therefore tried first and the helper stays as the fallback for a boot where the temporary
-     * socket is still the only way in.
-     */
-    /**
-     * Marks the image partitions read-only, using the bootstrap root the exploit just produced.
-     *
-     * It goes through the helper directly rather than through [runMaintenance], and deliberately: at
-     * this point KernelSU has not been loaded, so the transport KernelSU's own shell would need does
-     * not exist yet. The helper's temporary socket is the only root here, which is the same reason
-     * this runs now - the window it closes is exactly the window it runs in.
+     * Marks the image partitions read-only through the bootstrap helper before KernelSU loads, then
+     * retries through KernelSU's root shell after load when the first attempt protected no devices.
+     * The helper remains a fallback if the KernelSU shell is unavailable.
      */
     private suspend fun setPartitionBlocksToRo(
         viaKernelSu: Boolean = false,
