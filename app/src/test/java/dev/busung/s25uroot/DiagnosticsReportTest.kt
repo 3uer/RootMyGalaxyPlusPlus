@@ -25,6 +25,7 @@ class DiagnosticsReportTest {
         abi = abi,
         pageSize = pageSize,
         rootActive = rootActive,
+        shizukuRequested = true,
         shizukuRunning = shizukuRunning,
         shizukuGranted = shizukuGranted,
         wirelessDebuggingEnabled = wirelessDebuggingEnabled,
@@ -104,6 +105,29 @@ class DiagnosticsReportTest {
         val report = DiagnosticsReport.from(facts().copy(wirelessStateReadable = false))
         assertEquals(
             DiagnosticSeverity.Unknown,
+            report.checks.single { it.id == "wireless_adb" }.severity,
+        )
+    }
+
+
+    @Test
+    fun unusedOptionalShizukuIsNotAWarning() {
+        val report = DiagnosticsReport.from(
+            facts(shizukuRunning = false).copy(shizukuRequested = false),
+        )
+        assertEquals(
+            DiagnosticSeverity.Pass,
+            report.checks.single { it.id == "shizuku" }.severity,
+        )
+    }
+
+    @Test
+    fun unconfiguredWirelessAdbIsNotAWarning() {
+        val report = DiagnosticsReport.from(
+            facts(wirelessDebuggingEnabled = false, adbKeySaved = false),
+        )
+        assertEquals(
+            DiagnosticSeverity.Pass,
             report.checks.single { it.id == "wireless_adb" }.severity,
         )
     }
