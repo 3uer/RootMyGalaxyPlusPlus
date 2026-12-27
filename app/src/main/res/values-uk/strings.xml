@@ -66,4 +66,11 @@
     <string name="updater_button_download">Завантажити та встановити</string>
     <string name="history_delete">Видалити</string>
     <string name="history_clear_all">Очистити історію</string>
+    <string name="diagnostics_title">Діагностика</string>
+    <string name="diagnostics_subtitle">Безпечна перевірка стану пристрою</string>
+    <string name="diagnostics_running">Збираємо дані про пристрій і служби…</string>
+    <string name="diagnostics_failed">Не вдалося створити звіт. Подробиці є в журналі застосунку.</string>
+    <string name="diagnostics_summary">Проблем: %1$d · попереджень: %2$d · невідомо: %3$d</string>
+    <string name="diagnostics_copy">Копіювати звіт</string>
+    <string name="diagnostics_copied">Звіт діагностики скопійовано</string>
 </resources>
