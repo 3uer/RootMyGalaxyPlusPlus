@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
  * because the caller's plusplus step is an install that needs the same allowance anyway.
  */
 internal fun isRootSuProbeResult(exitCode: Int, output: String): Boolean =
-    exitCode == 0 && Regex("(?:^|\\\\s)uid=0(?:\\\\(|\\\\s|$)").containsMatchIn(output)
+    exitCode == 0 && Regex("(?:^|\\s)uid=0(?:\\(|\\s|$)").containsMatchIn(output)
 
 internal object SuProbe {
 
