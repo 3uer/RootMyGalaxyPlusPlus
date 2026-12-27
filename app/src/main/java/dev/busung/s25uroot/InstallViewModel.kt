@@ -1516,7 +1516,6 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                     shouldRetryPartitionProtection(
                         loadKernelSu = loadKernelSu,
                         protectionEnabled = AppPreferences.partitionReadOnlyMode(app),
-                        protectedDevices = protectedDevices,
                     )
                 ) {
                     appendLog("[*] Retrying partition protection through the active KernelSU root channel")
