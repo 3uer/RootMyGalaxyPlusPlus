@@ -10,6 +10,7 @@ import dev.busung.s25uroot.dfr.DfrInstall
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -2497,10 +2498,14 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
             val exitCode = process.waitFor()
             return CommandResult(exitCode, stripAnsi(captured.toString().trim()))
         } finally {
-            if (process.isAlive) {
-                process.destroy()
-                delay(500.milliseconds)
-                if (process.isAlive) process.destroyForcibly()
+            // Cleanup must survive coroutine cancellation. A cancellable delay between destroy()
+            // and destroyForcibly() could throw immediately and leave the helper running in background.
+            withContext(NonCancellable) {
+                if (process.isAlive) {
+                    process.destroy()
+                    delay(500.milliseconds)
+                    if (process.isAlive) process.destroyForcibly()
+                }
             }
         }
     }
