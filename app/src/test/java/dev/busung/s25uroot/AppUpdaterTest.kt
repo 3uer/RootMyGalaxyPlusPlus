@@ -85,6 +85,25 @@ class AppUpdaterTest {
     }
 
     @Test
+    fun updateCheckerOnlySelectsTheOfficialReleaseApkNotDebugOrForeignAssets() {
+        assertTrue(isOfficialReleaseApk(
+            "RootMyGalaxyPlusPlus-2.2.apk",
+            "https://github.com/3uer/RootMyGalaxyPlusPlus/releases/download/v2.2/RootMyGalaxyPlusPlus-2.2.apk",
+            "2.2",
+        ))
+        assertFalse(isOfficialReleaseApk(
+            "RootMyGalaxyPlusPlus-2.2-debug.apk",
+            "https://github.com/3uer/RootMyGalaxyPlusPlus/releases/download/v2.2/RootMyGalaxyPlusPlus-2.2-debug.apk",
+            "2.2",
+        ))
+        assertFalse(isOfficialReleaseApk(
+            "foreign.apk",
+            "https://example.com/foreign.apk",
+            "2.2",
+        ))
+    }
+
+    @Test
     fun updateCheckerTargetsTheCanonicalRepository() {
         assertEquals("https://github.com/3uer/RootMyGalaxyPlusPlus", ROOT_MY_GALAXY_URL)
         assertEquals("https://api.github.com/repos/3uer/RootMyGalaxyPlusPlus", ROOT_MY_GALAXY_API)
