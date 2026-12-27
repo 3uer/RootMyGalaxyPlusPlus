@@ -1,6 +1,7 @@
 package dev.busung.s25uroot
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -107,6 +108,14 @@ class GenericDaemonFeedTest {
         // release's name rather than a description of it.
         val parsed = GenericDaemonFeed.parse(feed(entry("resukisu", version = "v4.2.0-rc3")).toByteArray())
         assertEquals("4.2.0-rc3", parsed.entries.single().version)
+    }
+
+    @Test
+    fun `only a 404 marks an optional generic feed as absent`() {
+        assertTrue(isMissingOptionalGenericFeed(IllegalArgumentException("HTTP 404")))
+        assertFalse(isMissingOptionalGenericFeed(IllegalArgumentException("HTTP 403")))
+        assertFalse(isMissingOptionalGenericFeed(IllegalArgumentException("invalid JSON")))
+        assertFalse(isMissingOptionalGenericFeed(IllegalStateException("timeout")))
     }
 
     @Test

@@ -445,7 +445,18 @@ class PayloadRepository(private val context: Context) {
                 // first, and a source that carries only one of them is not a broken source. So the first
                 // path is the source's own answer - if it cannot be read, the source failed - and the
                 // second is read for what it adds, with its absence logged and nothing else.
-                daemons += loadGenericFeed(source, commit, GenericDaemonFeed.PATH)
+                daemons += runCatching { loadGenericFeed(source, commit, GenericDaemonFeed.PATH) }
+                    .onFailure { missing ->
+                        if (isMissingOptionalGenericFeed(missing)) {
+                            AppLog.info(
+                                AppLogTags.CATALOG,
+                                "${source.label} publishes no generic daemon feed (HTTP 404)",
+                            )
+                        } else {
+                            throw missing
+                        }
+                    }
+                    .getOrDefault(emptyList())
                 daemons += runCatching { loadGenericFeed(source, commit, GenericDaemonFeed.SUSFS_PATH) }
                     .onFailure { missing ->
                         AppLog.info(

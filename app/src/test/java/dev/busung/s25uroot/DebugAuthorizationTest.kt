@@ -176,14 +176,16 @@ class DebugAuthorizationTest {
     }
 
     /**
-     * The step has to hang off the funnel every run opens its transport through, and off the moment a
-     * pairing exists. Dropping either call would leave the app working exactly as before - which is the
-     * silent regression this test is here to catch.
+     * Permanence is a deliberate, one-time action when a new host is paired. A normal exploit run
+     * must not silently change the device-wide ADB authorization policy.
      */
     @Test
-    fun `the authorization is made permanent when a pairing is created and on every run`() {
-        assertTrue(sourceOf("TemporaryWirelessAdb.kt").contains("AdbPairing.tryAuthorizeDebugging("))
+    fun `the authorization is made permanent only when a pairing is created`() {
         assertTrue(sourceOf("AdbPairingService.kt").contains("AdbPairing.authorizeDebugging("))
+        assertTrue(
+            "a normal Wireless ADB run must not change the authorization expiry policy",
+            !sourceOf("TemporaryWirelessAdb.kt").contains("AdbPairing.tryAuthorizeDebugging("),
+        )
     }
 
     private fun sourceOf(fileName: String): String =

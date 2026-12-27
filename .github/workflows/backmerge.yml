@@ -120,7 +120,7 @@ jobs:
             echo "automatically."
             echo
             echo "### Commits this brings into dev"
-            echo              gh api "repos/${GITHUB_REPOSITORY}/compare/dev...${MAIN_SHA}" \
+            gh api "repos/${GITHUB_REPOSITORY}/compare/dev...${MAIN_SHA}" \
               --jq '.commits[] | "- " + (.commit.message | split("\n")[0])'
             echo
             echo "### Only on dev"

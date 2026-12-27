@@ -18,7 +18,12 @@ data class UpdateInfo(
     val releaseUrl: String,
 )
 
-const val ROOT_MY_GALAXY_URL = "https://github.com/3uer/RootMyGalaxyNext"
+const val ROOT_MY_GALAXY_URL = "https://github.com/3uer/RootMyGalaxyPlusPlus"
+internal const val ROOT_MY_GALAXY_API = "https://api.github.com/repos/3uer/RootMyGalaxyPlusPlus"
+
+internal fun isOfficialReleaseApk(name: String, downloadUrl: String, version: String): Boolean =
+    name == "RootMyGalaxyPlusPlus-$version.apk" &&
+        downloadUrl.startsWith("https://github.com/3uer/RootMyGalaxyPlusPlus/releases/download/")
 
 object AppUpdater {
 
@@ -32,7 +37,7 @@ object AppUpdater {
     // repository with a redirect that still works today, which is exactly why the name matters: this URL
     // decides which APK the app downloads and prompts someone to install, and a name nobody is holding is
     // a name somebody else can. The full name is what the GitHub API reports for the repository's id.
-    private const val GITHUB_API = "https://api.github.com/repos/3uer/RootMyGalaxyNext"
+    private const val GITHUB_API = ROOT_MY_GALAXY_API
     private const val RELEASES_PAGE = "$ROOT_MY_GALAXY_URL/releases/latest"
 
     suspend fun fetchLatestRelease(): UpdateInfo? = withContext(Dispatchers.IO) {
@@ -40,7 +45,7 @@ object AppUpdater {
             val connection = URL("$GITHUB_API/releases/latest").openConnection() as HttpURLConnection
             try {
                 connection.requestMethod = "GET"
-                connection.setRequestProperty("User-Agent", "RootMyGalaxyNext/${BuildConfig.VERSION_NAME}")
+                connection.setRequestProperty("User-Agent", "RootMyGalaxyPlusPlus/${BuildConfig.VERSION_NAME}")
                 connection.setRequestProperty("Accept", "application/vnd.github+json")
                 connection.connectTimeout = 10_000
                 connection.readTimeout = 10_000
@@ -54,8 +59,10 @@ object AppUpdater {
                 json.optJSONArray("assets")?.let { assets ->
                     for (i in 0 until assets.length()) {
                         val asset = assets.getJSONObject(i)
-                        if (asset.optString("name").endsWith(".apk")) {
-                            apkUrl = asset.optString("browser_download_url").ifEmpty { null }
+                        val name = asset.optString("name")
+                        val downloadUrl = asset.optString("browser_download_url")
+                        if (isOfficialReleaseApk(name, downloadUrl, tag)) {
+                            apkUrl = downloadUrl
                             break
                         }
                     }
@@ -124,7 +131,7 @@ object AppUpdater {
             val connection = URL(url).openConnection() as HttpURLConnection
             try {
                 connection.requestMethod = "GET"
-                connection.setRequestProperty("User-Agent", "RootMyGalaxyNext/${BuildConfig.VERSION_NAME}")
+                connection.setRequestProperty("User-Agent", "RootMyGalaxyPlusPlus/${BuildConfig.VERSION_NAME}")
                 connection.connectTimeout = 15_000
                 connection.readTimeout = 30_000
                 if (connection.responseCode != HttpURLConnection.HTTP_OK) return@withContext null

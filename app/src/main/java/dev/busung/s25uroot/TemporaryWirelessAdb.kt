@@ -46,10 +46,8 @@ internal object TemporaryWirelessAdb {
      * silent wait for a listener nobody started.
      */
     fun begin(context: Context, onLog: (String) -> Unit = {}): Boolean {
-        // Before the transport, because it is the same transaction from the user's side: the transport is
-        // asked for on a run, and an authorization that expires a week later turns that run into a
-        // request to pair again.
-        makeAuthorizationPermanent(context, onLog)
+        // Do not change adb_allowed_connection_time here. Making ADB authorizations permanent
+        // is a device-wide security-policy change and must never be an automatic side effect of a run.
         return when (AdbPairing.tryEnableWirelessAdb(context)) {
             WirelessAdbEnableResult.AlreadyOn -> {
                 cancelGraceDisable()
@@ -103,37 +101,6 @@ internal object TemporaryWirelessAdb {
         }
     }
 
-    /**
-     * Makes the device's ADB authorization permanent, on the run that needs the transport.
-     *
-     * Done here rather than once at pairing time because this is the single funnel every run opens its
-     * transport through: a device whose authorization was never written to, or was revoked, gets the
-     * chance to have it fixed on the run that needs it instead of a week after the pairing that set it
-     * up. The outcome is logged rather than enforced - a device that refuses is still worth connecting
-     * to, it will simply ask for the code again when the week is up.
-     */
-    private fun makeAuthorizationPermanent(context: Context, onLog: (String) -> Unit) {
-        when (AdbPairing.tryAuthorizeDebugging(context)) {
-            DebugAuthorizationResult.AlreadyPermanent ->
-                onLog("[*] This device's ADB authorization already does not expire")
-
-            DebugAuthorizationResult.MadePermanent ->
-                onLog("[+] ADB authorization made permanent; this device will not ask to pair again")
-
-            DebugAuthorizationResult.Refused ->
-                onLog("[!] The device refused to keep the authorization: it will expire again")
-
-            DebugAuthorizationResult.Unavailable ->
-                onLog(
-                    "[!] Neither the app nor root may change this device's authorization timeout; " +
-                        "it expires after a week",
-                )
-
-            DebugAuthorizationResult.Unknown ->
-                onLog("[!] The authorization timeout could not be read; it may still be expiring")
-        }
-    }
-
     /** Runs [block] with wireless debugging on, and schedules it off again afterwards. */
     suspend fun <T> use(
         context: Context,
@@ -165,22 +132,24 @@ internal object TemporaryWirelessAdb {
      */
     fun forceDisable(context: Context, onLog: (String) -> Unit = {}) {
         cancelGraceDisable()
-        cancelCleanup(context)
-        if (!AppPreferences.wirelessAdbOwnedByApp(context)) {
+        val ownedByApp = AppPreferences.wirelessAdbOwnedByApp(context)
+        if (!ownedByApp) {
+            cancelCleanup(context)
             onLog("[*] Wireless debugging was already on; leaving it as it was")
             return
         }
         val disabled = runCatching { AdbPairing.disableWirelessAdb(context) }.getOrDefault(false)
-        if (disabled) {
-            // Cleared only once the setting reads back as off: if it did not, this app still owns the
-            // change and the plusplus cleanup - or the failsafe alarm - has to try again.
-            AppPreferences.setWirelessAdbOwnedByApp(context, false)
-            onLog("[+] Wireless debugging disabled")
-        } else {
-            // A warning and not an error: the window this opened failed to close, which is worth
-            // knowing on a device left with a shell port open.
+        if (shouldRetryWirelessAdbCleanup(ownedByApp, disabled)) {
+            // Keep ownership and re-arm the failsafe. A failed first cleanup must not cancel the
+            // only remaining retry, including when this receiver itself is the one doing cleanup.
+            armCleanup(context)
             AppLog.warn(AppLogTags.WIRELESS_ADB, "Wireless debugging could not be turned back off")
-            onLog("[!] Wireless debugging could not be turned off")
+            onLog("[!] Wireless debugging could not be turned off; a retry is scheduled")
+        } else {
+            // Clear ownership and the failsafe only after the setting reads back as off.
+            AppPreferences.setWirelessAdbOwnedByApp(context, false)
+            cancelCleanup(context)
+            onLog("[+] Wireless debugging disabled")
         }
     }
 
@@ -233,6 +202,10 @@ internal object TemporaryWirelessAdb {
     private const val FAILSAFE_DISABLE_DELAY_MILLIS = 20 * 60 * 1_000L
     private const val DEFAULT_SETTLE_MILLIS = 1_000L
 }
+
+/** Whether the failsafe must remain armed after a cleanup attempt. */
+internal fun shouldRetryWirelessAdbCleanup(ownedByApp: Boolean, disableSucceeded: Boolean): Boolean =
+    ownedByApp && !disableSucceeded
 
 /** What turns wireless debugging off when the process that enabled it is no longer there to. */
 class WirelessAdbCleanupReceiver : BroadcastReceiver() {

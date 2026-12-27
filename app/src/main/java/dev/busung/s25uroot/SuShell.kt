@@ -123,4 +123,4 @@ internal object SuShell {
  * command itself failed. Null - nothing answered - is a no.
  */
 internal fun isRootAnswer(answer: ShizukuController.ShellResult?): Boolean =
-    answer != null && answer.exitCode == 0 && answer.output.contains("uid=0")
+    answer != null && isRootSuProbeResult(answer.exitCode, answer.output)

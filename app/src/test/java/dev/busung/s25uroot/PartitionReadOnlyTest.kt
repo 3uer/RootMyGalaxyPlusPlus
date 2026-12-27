@@ -40,6 +40,27 @@ class PartitionReadOnlyTest {
     }
 
     @Test
+    fun `the script checks Samsung platform paths and preserves failure details`() {
+        val script = File(scriptPath()).readText()
+        assertTrue(script.contains("/dev/block/platform/*/by-name"))
+        assertTrue(script.contains("/dev/block/platform/*/*/by-name"))
+        assertTrue(script.contains("blockdev --setro \"\$path\" 2>&1"))
+        assertTrue(script.contains("blockdev --getro \"\$path\""))
+        assertTrue(script.contains("verified read-only"))
+        assertTrue(script.contains("expected 1"))
+        assertTrue(script.contains("no matching by-name block devices"))
+        // The final numeric-only line is the stable interface consumed by countFrom().
+        assertTrue(script.trimEnd().endsWith("echo \"\$count\""))
+    }
+
+    @Test
+    fun `post-load retry also covers a partially protected set`() {
+        assertTrue(shouldRetryPartitionProtection(loadKernelSu = true, protectionEnabled = true))
+        assertFalse(shouldRetryPartitionProtection(loadKernelSu = false, protectionEnabled = true))
+        assertFalse(shouldRetryPartitionProtection(loadKernelSu = true, protectionEnabled = false))
+    }
+
+    @Test
     fun `the kernel's read-only wording is recognised and the app's own lines are not`() {
         assertTrue(PartitionReadOnly.refusedByReadOnly("cp: /system/app/X: Read-only file system"))
         assertTrue(PartitionReadOnly.refusedByReadOnly("dd: failed: Read-only file system"))

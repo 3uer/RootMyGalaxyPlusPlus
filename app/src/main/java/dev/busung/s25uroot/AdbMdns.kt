@@ -29,9 +29,16 @@ class AdbMdns(
     private val discoveryListener = object : NsdManager.DiscoveryListener {
         override fun onDiscoveryStarted(serviceType: String) {
             registered = true
+            // stop() can run before Android delivers this callback. In that race it sees
+            // registered=false and cannot stop the pending discovery, so close it here.
+            if (!running) {
+                runCatching { nsdManager.stopServiceDiscovery(this) }
+            }
         }
 
         override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) {
+            registered = false
+            running = false
             AppLog.warn(AppLogTags.WIRELESS_ADB, "mDNS discovery could not start: $errorCode")
         }
 

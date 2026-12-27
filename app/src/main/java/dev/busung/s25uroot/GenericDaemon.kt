@@ -66,6 +66,13 @@ data class GenericDaemon(
  * contract whose entries name a tested artifact per device, and this is a fallback that is allowed to be
  * less specific. Nothing here can change what a device's own entry points at.
  */
+/**
+ * A missing generic-feed file is an optional capability, not a broken payload source.
+ * Keep other HTTP and parse failures visible: only an actual 404 means this source does not publish it.
+ */
+internal fun isMissingOptionalGenericFeed(error: Throwable): Boolean =
+    error.message?.trim()?.equals("HTTP 404", ignoreCase = true) == true
+
 data class GenericDaemonFeed(
     val schemaVersion: Int,
     val entries: List<GenericDaemon>,

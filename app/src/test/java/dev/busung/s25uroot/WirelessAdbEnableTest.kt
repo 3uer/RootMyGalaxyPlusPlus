@@ -1,6 +1,8 @@
 package dev.busung.s25uroot
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -12,6 +14,14 @@ import org.junit.Test
  * needs to be told to use the switch instead of watching the app wait for a port that will never exist.
  */
 class WirelessAdbEnableTest {
+    @Test
+    fun `wireless adb cleanup retries only while the app still owns a failed change`() {
+        assertTrue(shouldRetryWirelessAdbCleanup(ownedByApp = true, disableSucceeded = false))
+        assertFalse(shouldRetryWirelessAdbCleanup(ownedByApp = true, disableSucceeded = true))
+        assertFalse(shouldRetryWirelessAdbCleanup(ownedByApp = false, disableSucceeded = false))
+        assertFalse(shouldRetryWirelessAdbCleanup(ownedByApp = false, disableSucceeded = true))
+    }
+
 
     @Test
     fun `a device that already had it on is not written to`() {

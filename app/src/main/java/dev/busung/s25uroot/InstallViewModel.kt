@@ -10,6 +10,7 @@ import dev.busung.s25uroot.dfr.DfrInstall
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -1475,9 +1476,12 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                     routePolicy.policy,
                 )
 
-                // Optional, and before the KernelSU load rather than after: what it protects against
-                // is a write made while bootstrap root is the only root on the device.
-                if (AppPreferences.partitionReadOnlyMode(app)) setPartitionBlocksToRo()
+                // First try during the bootstrap-root window. If this helper cannot execute the
+                // maintenance script on this Samsung build, retry after KernelSU is live using its
+                // Shizuku-backed root shell; do not ask the user to reboot just to retry this safeguard.
+                if (AppPreferences.partitionReadOnlyMode(app)) {
+                    setPartitionBlocksToRo(retryExpected = loadKernelSu)
+                }
 
                 if (loadKernelSu) {
                     val modulesSkipped = if (AppPreferences.disableKsuModules(app)) {
@@ -1504,6 +1508,19 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                     // Nothing is loaded, so nothing is staged, nothing is verified, and there is
                     // nothing for the modules to sit out: the run ends at the root the exploit won.
                     appendLog(app.getString(R.string.log_ksu_loading_off))
+                }
+
+                // The bootstrap helper can be unavailable on Samsung after the exploit has handed
+                // off its temporary root. Once KernelSU is confirmed active, retry through its
+                // privileged shell. This is a same-boot retry, not a reboot or a second exploit.
+                if (
+                    shouldRetryPartitionProtection(
+                        loadKernelSu = loadKernelSu,
+                        protectionEnabled = AppPreferences.partitionReadOnlyMode(app),
+                    )
+                ) {
+                    appendLog("[*] Retrying partition protection through the active KernelSU root channel")
+                    setPartitionBlocksToRo(viaKernelSu = true)
                 }
 
                 // While the run still holds the root it just obtained: the permission below cannot be
@@ -2282,23 +2299,14 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
     }.toTypedArray()
 
     /**
-     * Runs a privileged maintenance script through the best transport available.
-     *
-     * The helper's handoff socket only exists to cross the pre-KernelSU boundary, and once
-     * KernelSU has loaded a Samsung kernel may refuse new connects to it while KernelSU itself is
-     * healthy - which is exactly when these module scripts run. KernelSU's own root shell is
-     * therefore tried first and the helper stays as the fallback for a boot where the temporary
-     * socket is still the only way in.
+     * Marks the image partitions read-only through the bootstrap helper before KernelSU loads, then
+     * retries through KernelSU's root shell after load when the first attempt protected no devices.
+     * The helper remains a fallback if the KernelSU shell is unavailable.
      */
-    /**
-     * Marks the image partitions read-only, using the bootstrap root the exploit just produced.
-     *
-     * It goes through the helper directly rather than through [runMaintenance], and deliberately: at
-     * this point KernelSU has not been loaded, so the transport KernelSU's own shell would need does
-     * not exist yet. The helper's temporary socket is the only root here, which is the same reason
-     * this runs now - the window it closes is exactly the window it runs in.
-     */
-    private suspend fun setPartitionBlocksToRo() {
+    private suspend fun setPartitionBlocksToRo(
+        viaKernelSu: Boolean = false,
+        retryExpected: Boolean = false,
+    ) {
         val script = runCatching {
             app.assets.open(PartitionReadOnly.SCRIPT_ASSET).bufferedReader().use { it.readText() }
         }.getOrNull()
@@ -2308,22 +2316,39 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
             appendLog(app.getString(R.string.log_ro_blocks_script_missing))
             return
         }
-        val result = runHelper("-c", script)
+        val result = if (viaKernelSu) {
+            val command = "sh -c ${shellQuote(script)}"
+            val elevated = KernelSuRuntime.rootShell(command)
+            elevated?.let { CommandResult(it.exitCode, it.output) } ?: runHelper("-c", script)
+        } else {
+            runHelper("-c", script)
+        }
         val count = PartitionReadOnly.countFrom(result.output)
+        // Keep the helper's per-device result: a bare zero hid whether the path was absent,
+        // blockdev was unavailable, or the kernel rejected the operation.
+        result.output.lineSequence()
+            .map(String::trim)
+            .filter(String::isNotEmpty)
+            .forEach(::appendLog)
         if (count >= 1) {
             appendLog(app.getString(R.string.log_ro_blocks_successful, count))
+            AppLog.info(RUN_LOG_TAG, "Set $count partitions read-only for this boot")
         } else {
-            appendLog(app.getString(R.string.log_ro_blocks_failed))
+            val detail = result.output.lineSequence()
+                .filter(String::isNotBlank)
+                .take(4)
+                .joinToString("; ")
+                .take(600)
+                .ifBlank { "helper returned no diagnostic output" }
+            if (retryExpected && !viaKernelSu) {
+                appendLog("[*] Bootstrap helper could not enable partition protection; a retry is scheduled after KernelSU loads")
+                AppLog.info(RUN_LOG_TAG, "Bootstrap partition protection deferred to the post-load root channel: $detail")
+            } else {
+                appendLog(app.getString(R.string.log_ro_blocks_failed))
+                AppLog.warn(RUN_LOG_TAG, "Partition protection could not be enabled: $detail")
+            }
         }
         protectedDevices = count
-        AppLog.info(
-            RUN_LOG_TAG,
-            if (count >= 1) {
-                "Set $count partitions read-only for this boot"
-            } else {
-                "Partition protection was on, but no block device could be set read-only"
-            },
-        )
         // Marked after the line above, so the scan that attributes a later failure to the protection
         // starts below the line that reports it rather than reading it back as evidence.
         protectedFrom = mutableState.value.log.length
@@ -2473,10 +2498,14 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
             val exitCode = process.waitFor()
             return CommandResult(exitCode, stripAnsi(captured.toString().trim()))
         } finally {
-            if (process.isAlive) {
-                process.destroy()
-                delay(500.milliseconds)
-                if (process.isAlive) process.destroyForcibly()
+            // Cleanup must survive coroutine cancellation. A cancellable delay between destroy()
+            // and destroyForcibly() could throw immediately and leave the helper running in background.
+            withContext(NonCancellable) {
+                if (process.isAlive) {
+                    process.destroy()
+                    delay(500.milliseconds)
+                    if (process.isAlive) process.destroyForcibly()
+                }
             }
         }
     }

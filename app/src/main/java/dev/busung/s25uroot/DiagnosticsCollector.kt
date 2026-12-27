@@ -8,9 +8,7 @@ private const val ROOT_DIAGNOSTIC_TIMEOUT_MILLIS = 8_000L
 
 /** Recognizes a root shell reached through an already-authorized Shizuku connection. */
 internal fun isRootDiagnosticAnswer(result: ShizukuController.ShellResult?): Boolean =
-    result != null &&
-        result.exitCode == 0 &&
-        Regex("(?:^|\\s)uid=0(?:\\(|\\s|$)").containsMatchIn(result.output)
+    result != null && isRootSuProbeResult(result.exitCode, result.output)
 
 /**
  * Resolves the three distinct outcomes of a passive root check.

@@ -1,8 +1,6 @@
 package dev.busung.s25uroot
 
 import android.util.Log
-import java.io.BufferedReader
-import java.io.InputStreamReader
 import java.util.concurrent.TimeUnit
 
 /**
@@ -22,6 +20,19 @@ import java.util.concurrent.TimeUnit
  * `su` at all, and that is indistinguishable from a device with no root - which is the safe way round,
  * because the caller's plusplus step is an install that needs the same allowance anyway.
  */
+internal fun isRootSuProbeResult(exitCode: Int, output: String): Boolean =
+    exitCode == 0 && Regex("(?:^|\\s)uid=0(?:\\(|\\s|$)").containsMatchIn(output)
+
+/**
+ * Waits for the process before draining its output, so a blocked pipe cannot bypass the timeout.
+ * Null means the process did not finish in the allotted time.
+ */
+internal fun readSuProbeResult(process: Process, timeoutSeconds: Long): Boolean? {
+    if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) return null
+    val output = process.inputStream.bufferedReader().use { it.readText() }
+    return isRootSuProbeResult(process.exitValue(), output)
+}
+
 internal object SuProbe {
 
     /** Why the last probe answered no, for the log and for the app's own diagnostics. */
@@ -43,24 +54,20 @@ internal object SuProbe {
             val process = ProcessBuilder("su", "-c", "id")
                 .redirectErrorStream(true)
                 .start()
-            val output = StringBuilder()
-            BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
-                var line: String?
-                while (reader.readLine().also { line = it } != null) {
-                    output.append(line).append('\n')
+            try {
+                val rooted = readSuProbeResult(process, PROBE_TIMEOUT_SECONDS)
+                if (rooted == null) {
+                    process.destroyForcibly()
+                    lastFailure = Failure.ERROR
+                    return false
                 }
+                Log.d(TAG, "su probe: exit=${process.exitValue()} rooted=$rooted")
+                if (!rooted) lastFailure = Failure.DENIED
+                rooted
+            } finally {
+                if (process.isAlive) process.destroyForcibly()
+                runCatching { process.inputStream.close() }
             }
-            // Capped, because the probe is a step inside a run rather than a thing worth waiting on,
-            // and a `su` that never answers is a no.
-            if (!process.waitFor(PROBE_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-                process.destroyForcibly()
-                lastFailure = Failure.ERROR
-                return false
-            }
-            val rooted = process.exitValue() == 0 && output.contains("uid=0")
-            Log.d(TAG, "su probe: exit=${process.exitValue()} rooted=$rooted")
-            if (!rooted) lastFailure = Failure.DENIED
-            rooted
         } catch (error: Throwable) {
             // A refused start is how a non-manager app sees this: KernelSU's layer only answers
             // callers it allows, and everyone else gets ENOENT or EACCES from the exec itself.
