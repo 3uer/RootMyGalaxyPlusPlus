@@ -45,9 +45,20 @@ class PartitionReadOnlyTest {
         assertTrue(script.contains("/dev/block/platform/*/by-name"))
         assertTrue(script.contains("/dev/block/platform/*/*/by-name"))
         assertTrue(script.contains("blockdev --setro \"\$path\" 2>&1"))
+        assertTrue(script.contains("blockdev --getro \"\$path\""))
+        assertTrue(script.contains("verified read-only"))
+        assertTrue(script.contains("expected 1"))
         assertTrue(script.contains("no matching by-name block devices"))
         // The final numeric-only line is the stable interface consumed by countFrom().
         assertTrue(script.trimEnd().endsWith("echo \"\$count\""))
+    }
+
+    @Test
+    fun `a failed bootstrap protection attempt is retried only when KernelSU will load`() {
+        assertTrue(shouldRetryPartitionProtection(loadKernelSu = true, protectionEnabled = true, protectedDevices = 0))
+        assertFalse(shouldRetryPartitionProtection(loadKernelSu = false, protectionEnabled = true, protectedDevices = 0))
+        assertFalse(shouldRetryPartitionProtection(loadKernelSu = true, protectionEnabled = false, protectedDevices = 0))
+        assertFalse(shouldRetryPartitionProtection(loadKernelSu = true, protectionEnabled = true, protectedDevices = 3))
     }
 
     @Test
