@@ -78,7 +78,7 @@ jobs:
       # stopped somewhere. The release workflow runs the same task for the same reason: a stable
       # release is not a way past the suite.
       - name: Run unit tests
-        run: echo "Tests temporarily disabled"
+        run: ./gradlew testDebugUnitTest --no-daemon
 
       - name: Build APKs
         run: ./gradlew assembleDebug assembleRelease --no-daemon
