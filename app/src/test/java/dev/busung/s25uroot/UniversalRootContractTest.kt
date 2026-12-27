@@ -198,7 +198,7 @@ class UniversalRootContractTest {
                     "execs - and the phone is left with a patched kernel and no root",
                 bytes.containsBytes(expected),
             )
-            listOf("--ro-partitions", "--soft-reboot", "df.root").forEach { forbidden ->
+            listOf("--ro-partitions", "--soft-reboot", "df.root", "dev.rushiranpise.rmgnext").forEach { forbidden ->
                 assertFalse(
                     "${module.name} carries $forbidden, which is upstream's package or an option the daemons " +
                         "built for this project do not accept - their daemon would refuse its own command line",
