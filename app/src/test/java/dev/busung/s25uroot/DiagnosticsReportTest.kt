@@ -82,6 +82,48 @@ class DiagnosticsReportTest {
     }
 
     @Test
+    fun deniedAppSuGrantIsUnknownWhenShizukuIsUnavailable() {
+        assertEquals(
+            null,
+            rootDiagnosticState(
+                appProbeActive = false,
+                appSuFailure = SuProbe.Failure.DENIED,
+                shizukuReady = false,
+                shizukuDirect = null,
+                shizukuElevated = null,
+            ),
+        )
+    }
+
+    @Test
+    fun shizukuRootShellCanConfirmTemporaryRootWithoutAppSuGrant() {
+        assertEquals(
+            true,
+            rootDiagnosticState(
+                appProbeActive = false,
+                appSuFailure = SuProbe.Failure.DENIED,
+                shizukuReady = true,
+                shizukuDirect = ShizukuController.ShellResult(0, "uid=2000(shell)"),
+                shizukuElevated = ShizukuController.ShellResult(0, "uid=0(root)"),
+            ),
+        )
+    }
+
+    @Test
+    fun unavailableShizukuProbeRemainsUnknown() {
+        assertEquals(
+            null,
+            rootDiagnosticState(
+                appProbeActive = false,
+                appSuFailure = SuProbe.Failure.DENIED,
+                shizukuReady = true,
+                shizukuDirect = null,
+                shizukuElevated = null,
+            ),
+        )
+    }
+
+    @Test
     fun unreadableRootIsUnknownRatherThanNotRooted() {
         val report = DiagnosticsReport.from(facts(rootActive = null))
         val root = report.checks.single { it.id == "root" }
