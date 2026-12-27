@@ -98,4 +98,14 @@ class DiagnosticsReportTest {
         )
     }
 
+
+    @Test
+    fun failedWirelessProbeIsUnknownRatherThanDisabled() {
+        val report = DiagnosticsReport.from(facts().copy(wirelessStateReadable = false))
+        assertEquals(
+            DiagnosticSeverity.Unknown,
+            report.checks.single { it.id == "wireless_adb" }.severity,
+        )
+    }
+
 }
