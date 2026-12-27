@@ -160,9 +160,20 @@ object AppLog {
      */
     fun reload() {
         val target = file ?: return
-        val text = runCatching { target.readText() }.getOrDefault("")
-        val parsed = text.lineSequence().mapNotNull(AppLogFormat::parse).toList()
         synchronized(lock) {
+            // Read while holding the same process lock as record(). Otherwise a log line appended
+            // after this read but before the buffer replacement would disappear from the screen
+            // until the next reload, despite already being written to disk.
+            // A missing file is expected after clear or on first launch. A read failure is different:
+            // keep the in-memory buffer rather than making a transient I/O problem look like no logs.
+            val text = runCatching { target.readText() }.getOrElse { error ->
+                if (target.exists()) {
+                    Log.w("AppLog", "Unable to reload the app log: ${error.message}")
+                    return
+                }
+                ""
+            }
+            val parsed = text.lineSequence().mapNotNull(AppLogFormat::parse).toList()
             buffer.clear()
             buffer.addAll(parsed.takeLast(MAX_ENTRIES))
             mutableLog.value = buffer.toList()

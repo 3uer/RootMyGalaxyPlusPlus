@@ -71,7 +71,7 @@ internal fun allowedMutableRawPrefixes(source: PayloadSource): List<String> = li
     // Explicit allow for the rebranded payloads repo
     "https://raw.githubusercontent.com/3uer/Root-My-Galaxy-Payloads/main/",
     "https://raw.githubusercontent.com/3uer/Root-My-Galaxy-Payloads/master/",
-)
+).distinct()
 
 /**
  * The URL an artifact is read from: the path the manifest named, at the commit the manifest was read at,

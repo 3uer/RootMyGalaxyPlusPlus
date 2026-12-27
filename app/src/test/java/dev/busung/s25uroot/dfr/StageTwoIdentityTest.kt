@@ -28,7 +28,7 @@ class StageTwoIdentityTest {
         "launcher-icon/mipmap-anydpi/ic_launcher.xml",
         "launcher-icon/mipmap-anydpi-v26/ic_launcher.xml",
         "launcher-icon/mipmap-anydpi-v33/ic_launcher.xml",
-        "launcher-icon/drawable/ic_launcher_foreground.xml",
+        "launcher-icon/drawable/ic_launcher_foreground.png",
         "launcher-icon/values/colors.xml",
     )
 
@@ -46,7 +46,7 @@ class StageTwoIdentityTest {
     fun `the helper is named as this project's helper wherever a user sees it`() {
         assertEquals(
             "the label a launcher and the installer show is not this project's name for the helper",
-            "RMG-NEXT helper",
+            "RMG-PlusPlus helper",
             labelIn(helperManifest()),
         )
     }
