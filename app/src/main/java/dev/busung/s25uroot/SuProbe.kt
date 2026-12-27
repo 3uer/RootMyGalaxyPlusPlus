@@ -23,6 +23,16 @@ import java.util.concurrent.TimeUnit
 internal fun isRootSuProbeResult(exitCode: Int, output: String): Boolean =
     exitCode == 0 && Regex("(?:^|\\s)uid=0(?:\\(|\\s|$)").containsMatchIn(output)
 
+/**
+ * Waits for the process before draining its output, so a blocked pipe cannot bypass the timeout.
+ * Null means the process did not finish in the allotted time.
+ */
+internal fun readSuProbeResult(process: Process, timeoutSeconds: Long): Boolean? {
+    if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) return null
+    val output = process.inputStream.bufferedReader().use { it.readText() }
+    return isRootSuProbeResult(process.exitValue(), output)
+}
+
 internal object SuProbe {
 
     /** Why the last probe answered no, for the log and for the app's own diagnostics. */
@@ -45,16 +55,12 @@ internal object SuProbe {
                 .redirectErrorStream(true)
                 .start()
             try {
-                // Wait before reading: reading the pipe first can block forever if su never exits,
-                // which would make the timeout below unreachable. `id` has tiny output, so it is
-                // safe to drain after the process has exited.
-                if (!process.waitFor(PROBE_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                val rooted = readSuProbeResult(process, PROBE_TIMEOUT_SECONDS)
+                if (rooted == null) {
                     process.destroyForcibly()
                     lastFailure = Failure.ERROR
                     return false
                 }
-                val output = process.inputStream.bufferedReader().use { it.readText() }
-                val rooted = isRootSuProbeResult(process.exitValue(), output)
                 Log.d(TAG, "su probe: exit=${process.exitValue()} rooted=$rooted")
                 if (!rooted) lastFailure = Failure.DENIED
                 rooted
