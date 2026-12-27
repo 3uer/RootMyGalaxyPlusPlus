@@ -28,14 +28,14 @@ package dev.busung.s25uroot
 /**
  * Whether a failed bootstrap attempt should be retried after KernelSU becomes available.
  *
- * The retry is deliberately limited to runs that will load KernelSU and have not verified even
- * one protected device. A root-only run has no later KernelSU shell to retry through.
+ * The retry is deliberately limited to runs that will load KernelSU. It is safe to repeat the
+ * idempotent read-only operation, and doing so also catches devices that the bootstrap route only
+ * partially protected. A root-only run has no later KernelSU shell to retry through.
  */
 internal fun shouldRetryPartitionProtection(
     loadKernelSu: Boolean,
     protectionEnabled: Boolean,
-    protectedDevices: Int,
-): Boolean = loadKernelSu && protectionEnabled && protectedDevices <= 0
+): Boolean = loadKernelSu && protectionEnabled
 
 internal object PartitionReadOnly {
 
