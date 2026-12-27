@@ -33,7 +33,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -155,17 +154,26 @@ internal fun DiagnosticsLauncher() {
                 }
             },
             confirmButton = {
-                TextButton(
-                    enabled = report != null && !loading,
-                    onClick = {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("RootMyGalaxy++ diagnostics", report!!.asText()))
-                        Toast.makeText(context, R.string.diagnostics_copied, Toast.LENGTH_SHORT).show()
-                    },
-                ) { Text(stringResource(R.string.diagnostics_copy)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_close)) }
+                AppDialogActions(
+                    listOf(
+                        AppAction(
+                            label = R.string.diagnostics_copy,
+                            role = AppActionRole.Priority,
+                            enabled = report != null && !loading,
+                            onClick = {
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                clipboard.setPrimaryClip(
+                                    ClipData.newPlainText("RootMyGalaxy++ diagnostics", report!!.asText()),
+                                )
+                                Toast.makeText(context, R.string.diagnostics_copied, Toast.LENGTH_SHORT).show()
+                            },
+                        ),
+                        AppAction(
+                            label = R.string.action_close,
+                            onClick = { open = false },
+                        ),
+                    ),
+                )
             },
         )
     }
