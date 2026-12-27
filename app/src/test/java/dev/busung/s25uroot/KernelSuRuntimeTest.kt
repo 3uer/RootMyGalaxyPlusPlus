@@ -1,6 +1,7 @@
 package dev.busung.s25uroot
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -10,6 +11,15 @@ import org.junit.Test
  * `KernelSU control verified version=33214 flags=0x7 uapi=4 features=0x3`.
  */
 class KernelSuRuntimeTest {
+    @Test
+    fun `root shell answer requires an exact uid field and successful exit`() {
+        assertTrue(isRootAnswer(ShizukuController.ShellResult(0, "uid=0(root) gid=0(root)")))
+        assertFalse(isRootAnswer(ShizukuController.ShellResult(1, "uid=0(root)")))
+        assertFalse(isRootAnswer(ShizukuController.ShellResult(0, "euid=0")))
+        assertFalse(isRootAnswer(ShizukuController.ShellResult(0, "uid=1000(shell)")))
+        assertFalse(isRootAnswer(null))
+    }
+
     @Test
     fun `reads the control report out of helper output`() {
         val control = parseControlReport(
