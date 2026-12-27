@@ -21,6 +21,10 @@ data class UpdateInfo(
 const val ROOT_MY_GALAXY_URL = "https://github.com/3uer/RootMyGalaxyPlusPlus"
 internal const val ROOT_MY_GALAXY_API = "https://api.github.com/repos/3uer/RootMyGalaxyPlusPlus"
 
+internal fun isOfficialReleaseApk(name: String, downloadUrl: String, version: String): Boolean =
+    name == "RootMyGalaxyPlusPlus-$version.apk" &&
+        downloadUrl.startsWith("https://github.com/3uer/RootMyGalaxyPlusPlus/releases/download/")
+
 object AppUpdater {
 
     // This fork's own repository, and the two things here that have to be right.
@@ -55,8 +59,10 @@ object AppUpdater {
                 json.optJSONArray("assets")?.let { assets ->
                     for (i in 0 until assets.length()) {
                         val asset = assets.getJSONObject(i)
-                        if (asset.optString("name").endsWith(".apk")) {
-                            apkUrl = asset.optString("browser_download_url").ifEmpty { null }
+                        val name = asset.optString("name")
+                        val downloadUrl = asset.optString("browser_download_url")
+                        if (isOfficialReleaseApk(name, downloadUrl, tag)) {
+                            apkUrl = downloadUrl
                             break
                         }
                     }
