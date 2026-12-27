@@ -54,6 +54,7 @@ is active for the current boot.
 The diagnostics screen is read-only: it does not start Shizuku, request permissions, run an exploit,
 or change boot, recovery, or root state. When Shizuku is already running and this app already has
 permission, diagnostics may use its existing shell to verify the temporary root session.
+If neither the app's own root check nor an already-authorized Shizuku shell can answer, the report shows the state as unknown instead of treating a denied app grant as proof that root is absent.
 
 ## Settings
 
