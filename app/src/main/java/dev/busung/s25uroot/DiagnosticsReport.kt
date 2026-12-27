@@ -107,11 +107,11 @@ internal data class DiagnosticsReport(
                 ),
                 DiagnosticCheck(
                     id = "root",
-                    title = "KernelSU root",
+                    title = "Temporary KernelSU root",
                     detail = when (facts.rootActive) {
-                        true -> "Root is responding in this boot"
-                        false -> "No active root was detected"
-                        null -> "The root state could not be verified"
+                        true -> "Temporary root is active for this boot"
+                        false -> "No active temporary root was detected in this boot"
+                        null -> "The temporary root state could not be verified"
                     },
                     severity = when (facts.rootActive) {
                         true -> DiagnosticSeverity.Pass
