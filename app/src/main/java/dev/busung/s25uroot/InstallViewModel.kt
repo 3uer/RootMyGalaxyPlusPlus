@@ -1509,12 +1509,6 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                     appendLog(app.getString(R.string.log_ksu_loading_off))
                 }
 
-                } else {
-                    // Nothing is loaded, so nothing is staged, nothing is verified, and there is
-                    // nothing for the modules to sit out: the run ends at the root the exploit won.
-                    appendLog(app.getString(R.string.log_ksu_loading_off))
-                }
-
                 // The bootstrap helper can be unavailable on Samsung after the exploit has handed
                 // off its temporary root. Once KernelSU is confirmed active, retry through its
                 // privileged shell. This is a same-boot retry, not a reboot or a second exploit.
