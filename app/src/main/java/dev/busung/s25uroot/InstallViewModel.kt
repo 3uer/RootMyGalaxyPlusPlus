@@ -1517,9 +1517,11 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                 // off its temporary root. Once KernelSU is confirmed active, retry through its
                 // privileged shell. This is a same-boot retry, not a reboot or a second exploit.
                 if (
-                    loadKernelSu &&
-                    AppPreferences.partitionReadOnlyMode(app) &&
-                    protectedDevices == 0
+                    shouldRetryPartitionProtection(
+                        loadKernelSu = loadKernelSu,
+                        protectionEnabled = AppPreferences.partitionReadOnlyMode(app),
+                        protectedDevices = protectedDevices,
+                    )
                 ) {
                     appendLog("[*] Retrying partition protection through the active KernelSU root channel")
                     setPartitionBlocksToRo(viaKernelSu = true)
