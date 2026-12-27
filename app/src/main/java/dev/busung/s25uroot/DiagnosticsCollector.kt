@@ -24,7 +24,7 @@ internal object DiagnosticsCollector {
         val rootActive = runCatching { RootStatusProbe.isActive() }.getOrNull()
         val managers = runCatching {
             KernelSuManager.installedManagers(appContext).size
-        }.getOrDefault(0)
+        }.getOrNull() ?: -1
 
         runCatching { AppLog.reload() }
         val entries = AppLog.log.value
