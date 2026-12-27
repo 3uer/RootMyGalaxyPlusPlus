@@ -1790,7 +1790,7 @@ private fun AppNavBar(
 }
 
 @Composable
-private fun AppNavBarItem(page: AppPage, selected: Boolean, onClick: () -> Unit) {
+private fun androidx.compose.foundation.layout.RowScope.AppNavBarItem(page: AppPage, selected: Boolean, onClick: () -> Unit) {
     val label = stringResource(page.label)
     val iconContainer by animateColorAsState(
         targetValue = if (selected) {
