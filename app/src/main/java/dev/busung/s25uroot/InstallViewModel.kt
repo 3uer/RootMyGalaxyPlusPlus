@@ -1478,7 +1478,9 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                 // First try during the bootstrap-root window. If this helper cannot execute the
                 // maintenance script on this Samsung build, retry after KernelSU is live using its
                 // Shizuku-backed root shell; do not ask the user to reboot just to retry this safeguard.
-                if (AppPreferences.partitionReadOnlyMode(app)) setPartitionBlocksToRo()
+                if (AppPreferences.partitionReadOnlyMode(app)) {
+                    setPartitionBlocksToRo(retryExpected = loadKernelSu)
+                }
 
                 if (loadKernelSu) {
                     val modulesSkipped = if (AppPreferences.disableKsuModules(app)) {
@@ -2319,7 +2321,10 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
      * not exist yet. The helper's temporary socket is the only root here, which is the same reason
      * this runs now - the window it closes is exactly the window it runs in.
      */
-    private suspend fun setPartitionBlocksToRo(viaKernelSu: Boolean = false) {
+    private suspend fun setPartitionBlocksToRo(
+        viaKernelSu: Boolean = false,
+        retryExpected: Boolean = false,
+    ) {
         val script = runCatching {
             app.assets.open(PartitionReadOnly.SCRIPT_ASSET).bufferedReader().use { it.readText() }
         }.getOrNull()
@@ -2347,13 +2352,19 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
             appendLog(app.getString(R.string.log_ro_blocks_successful, count))
             AppLog.info(RUN_LOG_TAG, "Set $count partitions read-only for this boot")
         } else {
-            appendLog(app.getString(R.string.log_ro_blocks_failed))
-            AppLog.warn(
-                RUN_LOG_TAG,
-                "Partition protection could not be enabled: " +
-                    result.output.lineSequence().filter(String::isNotBlank).take(4).joinToString("; ")
-                        .take(600).ifBlank { "helper returned no diagnostic output" },
-            )
+            val detail = result.output.lineSequence()
+                .filter(String::isNotBlank)
+                .take(4)
+                .joinToString("; ")
+                .take(600)
+                .ifBlank { "helper returned no diagnostic output" }
+            if (retryExpected && !viaKernelSu) {
+                appendLog("[*] Bootstrap helper could not enable partition protection; a retry is scheduled after KernelSU loads")
+                AppLog.info(RUN_LOG_TAG, "Bootstrap partition protection deferred to the post-load root channel: $detail")
+            } else {
+                appendLog(app.getString(R.string.log_ro_blocks_failed))
+                AppLog.warn(RUN_LOG_TAG, "Partition protection could not be enabled: $detail")
+            }
         }
         protectedDevices = count
         // Marked after the line above, so the scan that attributes a later failure to the protection
