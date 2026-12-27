@@ -378,7 +378,7 @@ internal object KernelSuRuntime {
     }
 
     private fun ShizukuController.ShellResult.isRoot(): Boolean =
-        exitCode == 0 && output.contains("uid=0")
+        isRootSuProbeResult(exitCode, output)
 
     /** Asks KernelSU itself for a root shell through the Shizuku server that is already running. */
     private fun shizukuElevation(): Boolean =
