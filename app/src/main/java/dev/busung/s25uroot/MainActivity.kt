@@ -1747,8 +1747,6 @@ private fun AppNavBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            // Before the insets are added, so the fade reaches the bottom of the screen rather than stopping
-            // at the top of the gesture area - below the pill is page that the pill is floating over too.
             .background(
                 Brush.verticalGradient(
                     0f to Color.Transparent,
@@ -1756,21 +1754,27 @@ private fun AppNavBar(
                 ),
             )
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 9.dp),
         contentAlignment = Alignment.Center,
     ) {
         Surface(
-            shape = RoundedCornerShape(50),
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(26.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            border = BorderStroke(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f),
+            ),
             tonalElevation = 0.dp,
-            shadowElevation = 6.dp,
+            shadowElevation = 10.dp,
         ) {
             Row(
                 modifier = Modifier
+                    .fillMaxWidth()
                     .selectableGroup()
-                    .padding(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    .padding(horizontal = 6.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AppPage.entries.forEach { page ->
@@ -1788,49 +1792,53 @@ private fun AppNavBar(
 @Composable
 private fun AppNavBarItem(page: AppPage, selected: Boolean, onClick: () -> Unit) {
     val label = stringResource(page.label)
-    val container by animateColorAsState(
+    val iconContainer by animateColorAsState(
         targetValue = if (selected) {
-            MaterialTheme.colorScheme.secondaryContainer
+            MaterialTheme.colorScheme.primaryContainer
         } else {
             Color.Transparent
         },
-        label = "navItemContainer",
+        label = "navIconContainer",
     )
     val content by animateColorAsState(
         targetValue = if (selected) {
-            MaterialTheme.colorScheme.onSecondaryContainer
+            MaterialTheme.colorScheme.onPrimaryContainer
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant
         },
         label = "navItemContent",
     )
-    Row(
+    Column(
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(container)
+            .weight(1f)
+            .clip(RoundedCornerShape(18.dp))
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 13.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = 2.dp, vertical = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        Icon(
-            page.icon,
-            contentDescription = if (selected) null else label,
-            tint = content,
-            modifier = Modifier.size(22.dp),
-        )
-        AnimatedVisibility(
-            visible = selected,
-            enter = expandHorizontally() + fadeIn(),
-            exit = shrinkHorizontally() + fadeOut(),
+        Box(
+            modifier = Modifier
+                .size(width = 54.dp, height = 30.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(iconContainer),
+            contentAlignment = Alignment.Center,
         ) {
-            Text(
-                label,
-                color = content,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                modifier = Modifier.padding(start = 8.dp),
+            Icon(
+                page.icon,
+                contentDescription = null,
+                tint = content,
+                modifier = Modifier.size(20.dp),
             )
         }
+        Text(
+            text = label,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -1970,54 +1978,72 @@ private fun OverviewPage(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
-            Row(
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 54.dp, bottom = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(top = 54.dp, bottom = 4.dp),
+                shape = RoundedCornerShape(26.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f),
+                ),
+                tonalElevation = 0.dp,
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_app_logo),
-                    contentDescription = null,
-                    modifier = Modifier.size(36.dp),
-                )
-                // The name and the build are one column that gives up room rather than takes it. Side by
-                // side with the button they were wider than a phone: the title is 32sp and the version is
-                // a whole build label, and a Row hands its unweighted children the width they ask for - so
-                // the button was pushed past the right edge and clipped by the list. It was there on a
-                // tablet and gone on a phone, which is the shape of a bug this header had no room to show.
-                //
-                // Medium rather than large since the fork's own name: "RootMyGalaxy++" is a third
-                // longer than the name this header was laid out for, and at 32sp it ended in an ellipsis on
-                // a phone - the app's own name, unreadable on the screen that shows it. 28sp is the largest
-                // step that fits all of it beside the power button.
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    AppVersionText(
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
-                    )
-                }
-                // Where the KernelSU manager keeps its own power menu, and for the same reason: a way out
-                // of the running Android is not a setting, it is the thing you reach for while looking at
-                // the phone. What this device can actually do is decided inside.
-                IconButton(
-                    onClick = {
-                        clickHaptic(view)
-                        onOpenReboot()
-                    },
+                Row(
+                    modifier = Modifier.padding(start = 14.dp, end = 10.dp, top = 13.dp, bottom = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Icon(
-                        Icons.Rounded.PowerSettingsNew,
-                        contentDescription = stringResource(R.string.reboot_sheet_title),
-                        modifier = Modifier.size(22.dp),
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(50.dp)
+                            .clip(RoundedCornerShape(17.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_app_logo),
+                            contentDescription = null,
+                            modifier = Modifier.size(32.dp),
+                            tint = Color.Unspecified,
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        AppVersionText(
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        border = BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                        ),
+                    ) {
+                        IconButton(
+                            onClick = {
+                                clickHaptic(view)
+                                onOpenReboot()
+                            },
+                        ) {
+                            Icon(
+                                Icons.Rounded.PowerSettingsNew,
+                                contentDescription = stringResource(R.string.reboot_sheet_title),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
                 }
             }
         }
