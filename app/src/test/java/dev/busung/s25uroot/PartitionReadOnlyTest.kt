@@ -54,11 +54,10 @@ class PartitionReadOnlyTest {
     }
 
     @Test
-    fun `a failed bootstrap protection attempt is retried only when KernelSU will load`() {
-        assertTrue(shouldRetryPartitionProtection(loadKernelSu = true, protectionEnabled = true, protectedDevices = 0))
-        assertFalse(shouldRetryPartitionProtection(loadKernelSu = false, protectionEnabled = true, protectedDevices = 0))
-        assertFalse(shouldRetryPartitionProtection(loadKernelSu = true, protectionEnabled = false, protectedDevices = 0))
-        assertFalse(shouldRetryPartitionProtection(loadKernelSu = true, protectionEnabled = true, protectedDevices = 3))
+    fun `post-load retry also covers a partially protected set`() {
+        assertTrue(shouldRetryPartitionProtection(loadKernelSu = true, protectionEnabled = true))
+        assertFalse(shouldRetryPartitionProtection(loadKernelSu = false, protectionEnabled = true))
+        assertFalse(shouldRetryPartitionProtection(loadKernelSu = true, protectionEnabled = false))
     }
 
     @Test
