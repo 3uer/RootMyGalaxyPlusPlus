@@ -65,7 +65,11 @@ internal fun DiagnosticsLauncher() {
             if (!loading) {
                 loading = true
                 scope.launch {
-                    report = runCatching { DiagnosticsCollector.collect(context) }.getOrNull()
+                    val result = runCatching { DiagnosticsCollector.collect(context) }
+                    report = result.getOrNull()
+                    result.exceptionOrNull()?.let {
+                        AppLog.error(AppLogTags.APP, "Diagnostics collection failed", it)
+                    }
                     loading = false
                 }
             }
@@ -95,7 +99,7 @@ internal fun DiagnosticsLauncher() {
             if (loading) {
                 CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
             } else {
-                Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
