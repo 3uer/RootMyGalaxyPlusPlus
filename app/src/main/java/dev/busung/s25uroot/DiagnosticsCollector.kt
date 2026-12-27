@@ -39,6 +39,7 @@ internal object DiagnosticsCollector {
                 abi = device.abi,
                 pageSize = device.pageSize,
                 rootActive = rootActive,
+                shizukuRequested = AppPreferences.shizukuMode(appContext),
                 shizukuRunning = runCatching { ShizukuController.isRunning() }.getOrDefault(false),
                 shizukuGranted = runCatching { ShizukuController.isGranted() }.getOrDefault(false),
                 wirelessStateReadable = wireless != null,
