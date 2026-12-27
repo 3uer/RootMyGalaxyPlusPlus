@@ -223,6 +223,7 @@ import dev.busung.s25uroot.dfr.DfrInstall
 import dev.busung.s25uroot.dfr.DfrStageArming
 import dev.busung.s25uroot.dfr.DfrStageReading
 import dev.busung.s25uroot.ui.theme.RootMyGalaxyTheme
+import dev.busung.s25uroot.ui.theme.appSwitchColors
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -8457,6 +8458,7 @@ private fun ExploitOverrideGroup(
                 modifier = Modifier.weight(1f),
             )
             Switch(
+                colors = appSwitchColors(),
                 checked = override.enabled,
                 onCheckedChange = { enabled ->
                     clickHaptic(view)
@@ -10097,7 +10099,7 @@ private fun SettingsSwitchCard(
             }
             // `onCheckedChange = null` already, so the switch is a reading of the card rather than a
             // second control; a disabled card simply stops the whole row taking a tap.
-            Switch(checked = checked, enabled = enabled, onCheckedChange = null)
+            Switch(checked = checked, enabled = enabled, onCheckedChange = null, colors = appSwitchColors())
         }
     }
 }
