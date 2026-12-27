@@ -78,4 +78,24 @@ class DiagnosticsReportTest {
         assertTrue(!report.asText().contains("serial", ignoreCase = true))
         assertTrue(!report.asText().contains("android_id", ignoreCase = true))
     }
+
+    @Test
+    fun failedManagerInspectionRemainsUnknown() {
+        val report = DiagnosticsReport.from(facts(managerCount = -1))
+        assertEquals(
+            DiagnosticSeverity.Unknown,
+            report.checks.single { it.id == "manager" }.severity,
+        )
+    }
+
+    @Test
+    fun savedButUnverifiedAdbKeyIsNotReportedAsHealthy() {
+        val base = facts()
+        val report = DiagnosticsReport.from(base.copy(adbAuthState = "SavedUnverified"))
+        assertEquals(
+            DiagnosticSeverity.Unknown,
+            report.checks.single { it.id == "wireless_adb" }.severity,
+        )
+    }
+
 }
