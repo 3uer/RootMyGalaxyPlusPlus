@@ -1475,8 +1475,9 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                     routePolicy.policy,
                 )
 
-                // Optional, and before the KernelSU load rather than after: what it protects against
-                // is a write made while bootstrap root is the only root on the device.
+                // First try during the bootstrap-root window. If this helper cannot execute the
+                // maintenance script on this Samsung build, retry after KernelSU is live using its
+                // Shizuku-backed root shell; do not ask the user to reboot just to retry this safeguard.
                 if (AppPreferences.partitionReadOnlyMode(app)) setPartitionBlocksToRo()
 
                 if (loadKernelSu) {
@@ -1504,6 +1505,24 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                     // Nothing is loaded, so nothing is staged, nothing is verified, and there is
                     // nothing for the modules to sit out: the run ends at the root the exploit won.
                     appendLog(app.getString(R.string.log_ksu_loading_off))
+                }
+
+                } else {
+                    // Nothing is loaded, so nothing is staged, nothing is verified, and there is
+                    // nothing for the modules to sit out: the run ends at the root the exploit won.
+                    appendLog(app.getString(R.string.log_ksu_loading_off))
+                }
+
+                // The bootstrap helper can be unavailable on Samsung after the exploit has handed
+                // off its temporary root. Once KernelSU is confirmed active, retry through its
+                // privileged shell. This is a same-boot retry, not a reboot or a second exploit.
+                if (
+                    loadKernelSu &&
+                    AppPreferences.partitionReadOnlyMode(app) &&
+                    protectedDevices == 0
+                ) {
+                    appendLog("[*] Retrying partition protection through the active KernelSU root channel")
+                    setPartitionBlocksToRo(viaKernelSu = true)
                 }
 
                 // While the run still holds the root it just obtained: the permission below cannot be
@@ -2298,7 +2317,7 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
      * not exist yet. The helper's temporary socket is the only root here, which is the same reason
      * this runs now - the window it closes is exactly the window it runs in.
      */
-    private suspend fun setPartitionBlocksToRo() {
+    private suspend fun setPartitionBlocksToRo(viaKernelSu: Boolean = false) {
         val script = runCatching {
             app.assets.open(PartitionReadOnly.SCRIPT_ASSET).bufferedReader().use { it.readText() }
         }.getOrNull()
@@ -2308,7 +2327,13 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
             appendLog(app.getString(R.string.log_ro_blocks_script_missing))
             return
         }
-        val result = runHelper("-c", script)
+        val result = if (viaKernelSu) {
+            val command = "sh -c ${shellQuote(script)}"
+            val elevated = KernelSuRuntime.rootShell(command)
+            elevated?.let { CommandResult(it.exitCode, it.output) } ?: runHelper("-c", script)
+        } else {
+            runHelper("-c", script)
+        }
         val count = PartitionReadOnly.countFrom(result.output)
         // Keep the helper's per-device result: a bare zero hid whether the path was absent,
         // blockdev was unavailable, or the kernel rejected the operation.
