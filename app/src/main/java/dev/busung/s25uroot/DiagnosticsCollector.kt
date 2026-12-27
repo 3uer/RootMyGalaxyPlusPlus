@@ -13,6 +13,25 @@ internal fun isRootDiagnosticAnswer(result: ShizukuController.ShellResult?): Boo
         Regex("(?:^|\\s)uid=0(?:\\(|\\s|$)").containsMatchIn(result.output)
 
 /**
+ * Resolves the three distinct outcomes of a passive root check.
+ * A denied app-level su grant is unknown, not proof that temporary root is absent.
+ */
+internal fun rootDiagnosticState(
+    appProbeActive: Boolean,
+    appSuFailure: SuProbe.Failure,
+    shizukuReady: Boolean,
+    shizukuDirect: ShizukuController.ShellResult?,
+    shizukuElevated: ShizukuController.ShellResult?,
+): Boolean? = when {
+    appProbeActive -> true
+    isRootDiagnosticAnswer(shizukuDirect) || isRootDiagnosticAnswer(shizukuElevated) -> true
+    shizukuReady && (shizukuDirect != null || shizukuElevated != null) -> false
+    shizukuReady -> null
+    appSuFailure == SuProbe.Failure.DENIED -> null
+    else -> false
+}
+
+/**
  * Collects passive readings into one report. It does not enable wireless debugging, request
  * permissions, start Shizuku, invoke exploits, inspect private identifiers, or modify device state.
  */
@@ -27,19 +46,25 @@ internal object DiagnosticsCollector {
         // KernelSU can be active even when this app has not been approved for its own su client.
         // If Shizuku is already running and already authorized, its shell can verify that session.
         val rootActive = runCatching {
-            if (RootStatusProbe.isActive()) {
-                true
-            } else if (ShizukuController.isRunning() && ShizukuController.isGranted()) {
-                val direct = ShizukuController.shell("id", ROOT_DIAGNOSTIC_TIMEOUT_MILLIS)
-                if (isRootDiagnosticAnswer(direct)) {
-                    true
-                } else {
-                    val elevated = ShizukuController.shell("su -c id", ROOT_DIAGNOSTIC_TIMEOUT_MILLIS)
-                    isRootDiagnosticAnswer(elevated)
-                }
+            val appProbeActive = RootStatusProbe.isActive()
+            val shizukuReady = ShizukuController.isRunning() && ShizukuController.isGranted()
+            val direct = if (!appProbeActive && shizukuReady) {
+                ShizukuController.shell("id", ROOT_DIAGNOSTIC_TIMEOUT_MILLIS)
             } else {
-                false
+                null
             }
+            val elevated = if (!appProbeActive && shizukuReady && !isRootDiagnosticAnswer(direct)) {
+                ShizukuController.shell("su -c id", ROOT_DIAGNOSTIC_TIMEOUT_MILLIS)
+            } else {
+                null
+            }
+            rootDiagnosticState(
+                appProbeActive = appProbeActive,
+                appSuFailure = SuProbe.lastFailure,
+                shizukuReady = shizukuReady,
+                shizukuDirect = direct,
+                shizukuElevated = elevated,
+            )
         }.getOrNull()
 
         val managers = runCatching {
