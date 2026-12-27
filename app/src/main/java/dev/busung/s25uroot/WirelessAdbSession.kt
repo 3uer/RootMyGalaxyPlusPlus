@@ -130,7 +130,14 @@ class WirelessAdbSession private constructor(
             check(port > 0) { "Wireless debugging did not publish a port to connect to" }
 
             val client = LocalAdbClient("127.0.0.1", port, AdbKeyManager(context))
-            client.connect()
+            try {
+                client.connect()
+            } catch (error: Throwable) {
+                // A failed TLS/auth handshake happens before WirelessAdbSession exists, so there is
+                // no owner yet to close the socket and its reader/writer resources.
+                runCatching { client.close() }
+                throw error
+            }
             AppLog.info(
                 AppLogTags.WIRELESS_ADB,
                 "Connected to the device's own adbd on port $port",
