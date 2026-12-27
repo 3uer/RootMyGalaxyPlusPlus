@@ -160,7 +160,16 @@ object AppLog {
      */
     fun reload() {
         val target = file ?: return
-        val text = runCatching { target.readText() }.getOrDefault("")
+        // A missing file is the expected result after clear or on first launch. A read failure is
+        // different: replacing the in-memory buffer with an empty list would make a transient I/O
+        // problem look like the user had no logs, even though the existing buffer is still useful.
+        val text = runCatching { target.readText() }.getOrElse { error ->
+            if (target.exists()) {
+                Log.w("AppLog", "Unable to reload the app log: ${error.message}")
+                return
+            }
+            ""
+        }
         val parsed = text.lineSequence().mapNotNull(AppLogFormat::parse).toList()
         synchronized(lock) {
             buffer.clear()
