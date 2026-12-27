@@ -73,4 +73,18 @@ class AppUpdaterTest {
         assertEquals("0.2.65", AppUpdater.versionBase("0.2.65-rc1"))
         assertNull(AppUpdater.versionBase(""))
     }
+
+    @Test
+    fun rootProbeRequiresAnExactRootUidAndSuccessfulExit() {
+        assertTrue(isRootSuProbeResult(0, "uid=0(root) gid=0(root) groups=0(root)"))
+        assertFalse(isRootSuProbeResult(1, "uid=0(root) gid=0(root)"))
+        assertFalse(isRootSuProbeResult(0, "uid=1000(shell) gid=1000(shell)"))
+        assertFalse(isRootSuProbeResult(0, "euid=0"))
+    }
+
+    @Test
+    fun updateCheckerTargetsTheCanonicalRepository() {
+        assertEquals("https://github.com/3uer/RootMyGalaxyPlusPlus", ROOT_MY_GALAXY_URL)
+        assertEquals("https://api.github.com/repos/3uer/RootMyGalaxyPlusPlus", ROOT_MY_GALAXY_API)
+    }
 }
