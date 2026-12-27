@@ -6,13 +6,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -27,52 +23,25 @@ import dev.busung.s25uroot.HelperTint
 import dev.busung.s25uroot.VerdictTint
 
 private val AppTypography = Typography(
-    displaySmall = TextStyle(fontSize = 38.sp, lineHeight = 44.sp, fontWeight = FontWeight.Light),
-    headlineLarge = TextStyle(fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.Normal),
-    headlineSmall = TextStyle(fontSize = 25.sp, lineHeight = 31.sp, fontWeight = FontWeight.Normal),
-    titleLarge = TextStyle(fontSize = 21.sp, lineHeight = 27.sp, fontWeight = FontWeight.Medium),
-    titleMedium = TextStyle(fontSize = 17.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium),
-    titleSmall = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium),
-    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Normal),
-    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Normal),
-    bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal),
-    labelLarge = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
-    labelMedium = TextStyle(fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium),
-)
-
-// Fixed charcoal + cyan palette. Distinct from the upstream blue Material look.
-private val Cyan = Color(0xFF3EC8E0)
-private val CyanDim = Color(0xFF2A9BB0)
-private val Charcoal = Color(0xFF0F0F0F)
-private val CharcoalSurface = Color(0xFF1A1A1A)
-private val CharcoalSurfaceVariant = Color(0xFF242424)
-private val OnSurface = Color(0xFFE8E8E8)
-private val OnSurfaceVariant = Color(0xFFB0B0B0)
-
-private val CharcoalCyanDark = darkColorScheme(
-    primary = Cyan,
-    onPrimary = Charcoal,
-    primaryContainer = CyanDim,
-    onPrimaryContainer = Color.White,
-    secondary = CyanDim,
-    onSecondary = Charcoal,
-    tertiary = Color(0xFF45B5AA),
-    background = Charcoal,
-    onBackground = OnSurface,
-    surface = CharcoalSurface,
-    onSurface = OnSurface,
-    surfaceVariant = CharcoalSurfaceVariant,
-    onSurfaceVariant = OnSurfaceVariant,
-    outline = Color(0xFF3A3A3A),
-    outlineVariant = Color(0xFF2A2A2A),
+    displaySmall = TextStyle(fontSize = 36.sp, lineHeight = 42.sp, fontWeight = FontWeight.Light),
+    headlineLarge = TextStyle(fontSize = 29.sp, lineHeight = 35.sp, fontWeight = FontWeight.Normal),
+    headlineSmall = TextStyle(fontSize = 23.sp, lineHeight = 29.sp, fontWeight = FontWeight.Normal),
+    titleLarge = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium),
+    titleMedium = TextStyle(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium),
+    titleSmall = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
+    bodyLarge = TextStyle(fontSize = 15.sp, lineHeight = 23.sp, fontWeight = FontWeight.Normal),
+    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal),
+    bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Normal),
+    labelLarge = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium),
+    labelMedium = TextStyle(fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
 )
 
 private fun accentSeed(context: Context, accentColor: AccentColor): Color = when (accentColor) {
     AccentColor.Dynamic -> Color(context.getColor(android.R.color.system_accent1_500))
-    AccentColor.Blue -> Color(0xFF415F91)
-    AccentColor.Violet -> Color(0xFF6750A4)
-    AccentColor.Green -> Color(0xFF356A35)
-    AccentColor.Orange -> Color(0xFF8B4F23)
+    AccentColor.Blue -> Color(0xFF527DAF)
+    AccentColor.Violet -> Color(0xFF8273B8)
+    AccentColor.Green -> Color(0xFF5D8D70)
+    AccentColor.Orange -> Color(0xFFB77C4E)
 }
 
 @Composable
@@ -89,27 +58,15 @@ fun RootMyGalaxyTheme(
         AppThemeMode.Dark -> true
     }
 
-    // Force the charcoal+cyan scheme in dark mode for a distinct look.
-    // Light mode and dynamic still fall through to the existing logic.
-    val colors = if (darkTheme && accentColor == AccentColor.Dynamic) {
-        CharcoalCyanDark
-    } else if (accentColor == AccentColor.Dynamic) {
-        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else {
-        val generatedColors = rememberDynamicColorScheme(
-            seedColor = accentSeed(context, accentColor),
-            isDark = darkTheme,
-            style = PaletteStyle.TonalSpot,
-            specVersion = ColorSpec.SpecVersion.SPEC_2025,
-        )
-        if (darkTheme) {
-            generatedColors
-        } else {
-            generatedColors.copy(
-                onSurfaceVariant = lerp(generatedColors.surface, generatedColors.onSurface, 0.8f),
-            )
-        }
-    }
+    // Minimal Pro keeps the surfaces neutral; the selected accent only colours meaningful controls,
+    // selection states and status indicators. This avoids a different tinted card on every screen.
+    val generatedColors = rememberDynamicColorScheme(
+        seedColor = accentSeed(context, accentColor),
+        isDark = darkTheme,
+        style = PaletteStyle.TonalSpot,
+        specVersion = ColorSpec.SpecVersion.SPEC_2025,
+    )
+    val colors = MinimalProPalette.apply(generatedColors, darkTheme)
 
     SideEffect {
         val window = (context as Activity).window
@@ -124,7 +81,7 @@ fun RootMyGalaxyTheme(
     MaterialExpressiveTheme(
         colorScheme = colors,
         typography = AppTypography,
-        motionScheme = MotionScheme.expressive(),
+        motionScheme = MotionScheme.standard(),
         content = content,
     )
 }
