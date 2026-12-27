@@ -4,12 +4,17 @@ import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private const val ROOT_DIAGNOSTIC_TIMEOUT_MILLIS = 8_000L
+
+/** Recognizes a root shell reached through an already-authorized Shizuku connection. */
+internal fun isRootDiagnosticAnswer(result: ShizukuController.ShellResult?): Boolean =
+    result != null &&
+        result.exitCode == 0 &&
+        Regex("(?:^|\\s)uid=0(?:\\(|\\s|$)").containsMatchIn(result.output)
+
 /**
- * Collects the app's existing passive readings into one report.
- *
- * This deliberately does not enable wireless debugging, request permissions, start Shizuku,
- * invoke a root shell, inspect private identifiers, or modify boot/root state. A diagnostic run
- * must be observational only.
+ * Collects passive readings into one report. It does not enable wireless debugging, request
+ * permissions, start Shizuku, invoke exploits, inspect private identifiers, or modify device state.
  */
 internal object DiagnosticsCollector {
     suspend fun collect(context: Context): DiagnosticsReport = withContext(Dispatchers.IO) {
@@ -19,9 +24,24 @@ internal object DiagnosticsCollector {
             WirelessAdbDiagnostics.passiveSnapshot(appContext)
         }.getOrNull()
 
-        // A full root probe can start a shell process, so it stays on this IO dispatcher. An
-        // exception is represented as unknown, never as a claim that root is absent.
-        val rootActive = runCatching { RootStatusProbe.isActive() }.getOrNull()
+        // KernelSU can be active even when this app has not been approved for its own su client.
+        // If Shizuku is already running and already authorized, its shell can verify that session.
+        val rootActive = runCatching {
+            if (RootStatusProbe.isActive()) {
+                true
+            } else if (ShizukuController.isRunning() && ShizukuController.isGranted()) {
+                val direct = ShizukuController.shell("id", ROOT_DIAGNOSTIC_TIMEOUT_MILLIS)
+                if (isRootDiagnosticAnswer(direct)) {
+                    true
+                } else {
+                    val elevated = ShizukuController.shell("su -c id", ROOT_DIAGNOSTIC_TIMEOUT_MILLIS)
+                    isRootDiagnosticAnswer(elevated)
+                }
+            } else {
+                false
+            }
+        }.getOrNull()
+
         val managers = runCatching {
             KernelSuManager.installedManagers(appContext).size
         }.getOrNull() ?: -1
