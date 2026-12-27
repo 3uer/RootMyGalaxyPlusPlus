@@ -25,7 +25,7 @@ internal fun rootDiagnosticState(
 ): Boolean? = when {
     appProbeActive -> true
     isRootDiagnosticAnswer(shizukuDirect) || isRootDiagnosticAnswer(shizukuElevated) -> true
-    shizukuReady && (shizukuDirect != null || shizukuElevated != null) -> false
+    shizukuReady && shizukuElevated?.exitCode == 0 -> false
     shizukuReady -> null
     appSuFailure == SuProbe.Failure.DENIED -> null
     else -> false
