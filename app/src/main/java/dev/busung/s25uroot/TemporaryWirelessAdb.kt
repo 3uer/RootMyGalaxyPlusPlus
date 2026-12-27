@@ -132,23 +132,24 @@ internal object TemporaryWirelessAdb {
      */
     fun forceDisable(context: Context, onLog: (String) -> Unit = {}) {
         cancelGraceDisable()
-        if (!AppPreferences.wirelessAdbOwnedByApp(context)) {
+        val ownedByApp = AppPreferences.wirelessAdbOwnedByApp(context)
+        if (!ownedByApp) {
             cancelCleanup(context)
             onLog("[*] Wireless debugging was already on; leaving it as it was")
             return
         }
         val disabled = runCatching { AdbPairing.disableWirelessAdb(context) }.getOrDefault(false)
-        if (disabled) {
-            // Clear ownership and the failsafe only after the setting reads back as off.
-            AppPreferences.setWirelessAdbOwnedByApp(context, false)
-            cancelCleanup(context)
-            onLog("[+] Wireless debugging disabled")
-        } else {
+        if (shouldRetryWirelessAdbCleanup(ownedByApp, disabled)) {
             // Keep ownership and re-arm the failsafe. A failed first cleanup must not cancel the
             // only remaining retry, including when this receiver itself is the one doing cleanup.
             armCleanup(context)
             AppLog.warn(AppLogTags.WIRELESS_ADB, "Wireless debugging could not be turned back off")
             onLog("[!] Wireless debugging could not be turned off; a retry is scheduled")
+        } else {
+            // Clear ownership and the failsafe only after the setting reads back as off.
+            AppPreferences.setWirelessAdbOwnedByApp(context, false)
+            cancelCleanup(context)
+            onLog("[+] Wireless debugging disabled")
         }
     }
 
