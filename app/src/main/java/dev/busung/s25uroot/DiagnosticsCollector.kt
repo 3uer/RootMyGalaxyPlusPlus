@@ -41,6 +41,7 @@ internal object DiagnosticsCollector {
                 rootActive = rootActive,
                 shizukuRunning = runCatching { ShizukuController.isRunning() }.getOrDefault(false),
                 shizukuGranted = runCatching { ShizukuController.isGranted() }.getOrDefault(false),
+                wirelessStateReadable = wireless != null,
                 wirelessDebuggingEnabled = wireless?.wirelessDebuggingEnabled ?: false,
                 adbKeySaved = wireless?.keyPresent ?: false,
                 adbAuthState = wireless?.authState?.name ?: "Unknown",
