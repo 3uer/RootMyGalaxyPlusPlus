@@ -142,6 +142,7 @@ internal data class DiagnosticsReport(
                     severity = when {
                         !facts.wirelessDebuggingEnabled -> DiagnosticSeverity.Warning
                         !facts.adbKeySaved -> DiagnosticSeverity.Warning
+                        facts.adbAuthState.equals("Valid", ignoreCase = true) -> DiagnosticSeverity.Pass
                         else -> DiagnosticSeverity.Unknown
                     },
                 ),
