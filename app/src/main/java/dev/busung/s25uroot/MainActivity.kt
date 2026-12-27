@@ -2130,6 +2130,7 @@ private fun OverviewPage(
             }
         }
         item { ReadinessCard(readiness, kernelsuFlavor, onOpenSettings) }
+        item { DiagnosticsLauncher() }
         item { DeviceCard(device, AttemptedPayloadStore.describe(LocalContext.current)) }
         // After the phone's own readings, and last of the cards for that reason: everything above says what
         // this phone is doing, and this is the one thing here for a phone the catalog does not cover yet.
