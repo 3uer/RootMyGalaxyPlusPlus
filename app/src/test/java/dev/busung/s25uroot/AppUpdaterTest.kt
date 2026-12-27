@@ -80,6 +80,8 @@ class AppUpdaterTest {
         assertFalse(isRootSuProbeResult(1, "uid=0(root) gid=0(root)"))
         assertFalse(isRootSuProbeResult(0, "uid=1000(shell) gid=1000(shell)"))
         assertFalse(isRootSuProbeResult(0, "euid=0"))
+        assertTrue(isRootDiagnosticAnswer(ShizukuController.ShellResult(0, "uid=0(root) gid=0(root)")))
+        assertFalse(isRootDiagnosticAnswer(ShizukuController.ShellResult(0, "euid=0")))
     }
 
     @Test
