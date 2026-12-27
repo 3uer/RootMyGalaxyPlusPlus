@@ -17,6 +17,7 @@ internal data class DiagnosticsFacts(
     val pageSize: Long,
     /** null means the root probe could not reach a trustworthy answer. */
     val rootActive: Boolean?,
+    val shizukuRequested: Boolean,
     val shizukuRunning: Boolean,
     val shizukuGranted: Boolean,
     val wirelessStateReadable: Boolean = true,
@@ -124,12 +125,14 @@ internal data class DiagnosticsReport(
                     detail = when {
                         facts.shizukuRunning && facts.shizukuGranted -> "Running and permission granted"
                         facts.shizukuRunning -> "Running, but this app has no permission"
-                        else -> "Service is not running"
+                        facts.shizukuRequested -> "Selected as the transport, but the service is not running"
+                        else -> "Not configured; Shizuku is an optional transport"
                     },
                     severity = when {
                         facts.shizukuRunning && facts.shizukuGranted -> DiagnosticSeverity.Pass
                         facts.shizukuRunning -> DiagnosticSeverity.Warning
-                        else -> DiagnosticSeverity.Warning
+                        facts.shizukuRequested -> DiagnosticSeverity.Warning
+                        else -> DiagnosticSeverity.Pass
                     },
                 ),
                 DiagnosticCheck(
@@ -137,14 +140,15 @@ internal data class DiagnosticsReport(
                     title = "Wireless debugging",
                     detail = when {
                         !facts.wirelessStateReadable -> "Wireless debugging state could not be read"
-                        !facts.wirelessDebuggingEnabled -> "Wireless debugging is off"
-                        !facts.adbKeySaved -> "Enabled; no pairing key is stored"
-                        else -> facts.adbAuthState.ifBlank { "Pairing is saved but not verified" }
+                        !facts.adbKeySaved -> "No app pairing is configured; this optional transport is unused"
+                        !facts.wirelessDebuggingEnabled -> "The saved app pairing cannot be tested while wireless debugging is off"
+                        facts.adbAuthState.equals("Valid", ignoreCase = true) -> "Pairing verified"
+                        else -> "Pairing is saved but has not been verified"
                     },
                     severity = when {
                         !facts.wirelessStateReadable -> DiagnosticSeverity.Unknown
+                        !facts.adbKeySaved -> DiagnosticSeverity.Pass
                         !facts.wirelessDebuggingEnabled -> DiagnosticSeverity.Warning
-                        !facts.adbKeySaved -> DiagnosticSeverity.Warning
                         facts.adbAuthState.equals("Valid", ignoreCase = true) -> DiagnosticSeverity.Pass
                         else -> DiagnosticSeverity.Unknown
                     },
