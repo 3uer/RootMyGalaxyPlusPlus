@@ -58,7 +58,7 @@ data class PayloadSource(
          * Reading one keeps the path and re-points it at the source that was actually read, so nothing
          * is ever fetched from here.
          */
-        const val LEGACY_REPOSITORY = "3uer/Root-My-Galaxy-Payloads"
+        const val LEGACY_REPOSITORY = "BuSung-dev/Root-My-Galaxy-Payloads"
         const val LEGACY_BRANCH = "main"
 
         val COMMIT_PATTERN = Regex("^[0-9a-f]{40}$")
